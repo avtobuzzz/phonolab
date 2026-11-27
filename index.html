@@ -584,6 +584,65 @@ body.join-mode .exp-header-controls { display: none; }
 body.join-mode .app-footer { padding: 4px 8px 12px; font-size: 11.5px; }
 body.join-mode .lab-shell { padding: 16px; border-radius: var(--r-l); gap: 12px; }
 body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !important; }
+
+/* Projector Mode (QR + Live Results only) */
+body.projector-mode .app-layout {
+  max-width: 1440px;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 18px 24px;
+}
+body.projector-mode .app-sidebar,
+body.projector-mode .exp-main-header,
+body.projector-mode .live-projector-panel,
+body.projector-mode .exp-stage-box,
+body.projector-mode .exp-actions-row,
+body.projector-mode .exp-csv-note,
+body.projector-mode .app-footer {
+  display: none !important;
+}
+body.projector-mode .projector-bar { display: flex !important; }
+body.projector-mode .projector-qr-card { display: flex !important; }
+body.projector-mode .exp-grid {
+  grid-template-columns: 300px minmax(0, 1fr);
+  gap: 20px;
+  align-items: stretch;
+}
+body.projector-mode .exp-charts-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+body.projector-mode .stat-tile b { font-size: 26px; }
+.projector-bar {
+  display: none;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--on-surface-low);
+}
+.projector-qr-card {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 14px;
+  background-color: var(--surface-dim);
+  border-radius: var(--r-l);
+  padding: 22px 18px;
+}
+.qr-proj-frame {
+  width: 232px;
+  height: 232px;
+  padding: 12px;
+  background-color: #ffffff;
+  border-radius: var(--r-l);
+  border: 1px solid var(--stroke-default);
+}
+.qr-proj-frame canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
+.exp-charts-pair { display: flex; flex-direction: column; gap: 12px; }
 .join-banner {
   display: none;
   align-items: center;
@@ -1001,6 +1060,8 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 @keyframes lumiPulse { 0% { box-shadow: 0 0 0 0 var(--primary); } 100% { box-shadow: 0 0 0 12px transparent; } }
 
 @media (max-width: 960px) {
+  body.projector-mode .exp-grid,
+  body.projector-mode .exp-charts-pair { grid-template-columns: minmax(0, 1fr); }
   .app-layout { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
   .app-sidebar { position: static; border-radius: var(--r-l); padding: 16px; gap: 12px; }
   .side-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
@@ -1403,7 +1464,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
       <!-- ================= BLIND EXPERIMENT & LIVE DEFENSE ================= -->
       <section class="tab-panel" id="tab-exp" role="tabpanel">
         <div class="lab-shell">
-          <div class="lab-header">
+          <div class="lab-header exp-main-header">
             <div class="lab-title-group">
               <h2 class="lumi-headline-m">Blind Experiment &amp; Live Stats</h2>
               <p class="lumi-body-m lab-subtitle">12 quick trials. Answer on instinct. Every tap updates live results immediately.</p>
@@ -1417,6 +1478,21 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
             </div>
           </div>
 
+          <!-- Projector Mode Top Bar -->
+          <div class="projector-bar" id="projectorBar">
+            <div class="row">
+              <span class="lumi-headline-s" style="margin:0;">PhonoLab 2.0 · Live Experiment</span>
+              <span class="live-pill is-online" id="projLivePill"><span class="live-dot"></span><span id="projStatusText">Room: defense-2026</span></span>
+            </div>
+            <div class="row">
+              <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="projResetBtn">
+                <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                <span>Reset Server Room</span>
+              </button>
+              <button type="button" class="lumi-btn lumi-btn--small" id="exitProjectorBtn">Exit Projector (Esc)</button>
+            </div>
+          </div>
+
           <!-- Admin-Only Live Defense Projector & Room Panel -->
           <div class="live-projector-panel" id="liveProjectorPanel" hidden>
             <div class="qr-frame" id="qrFrameBtn" title="Click to enlarge QR code for projector">
@@ -1426,9 +1502,15 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <div class="row-between">
                 <div>
                   <h3 class="lumi-headline-s" style="margin:0;">Admin Live Room</h3>
-                  <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;">Create or switch room, project QR code for phones, or reset server results.</p>
+                  <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;">Create or switch room, open Projector View, or reset server results.</p>
                 </div>
-                <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn">Full-screen QR</button>
+                <div class="row">
+                  <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="projectorModeBtn">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span>Projector Mode</span>
+                  </button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn">Full-screen QR</button>
+                </div>
               </div>
               <div class="row">
                 <div class="lumi-input-group" style="max-width:210px;">
@@ -1457,6 +1539,17 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <div id="expStage" class="quiz-panel"></div>
             </div>
 
+            <!-- Dedicated Projector QR Card -->
+            <aside class="projector-qr-card" id="projectorQrCard">
+              <div>
+                <h3 class="lumi-headline-s" style="margin:0;">Scan to Join</h3>
+                <p class="lumi-body-s lab-subtitle" style="margin:4px 0 0;">Take the 12-question test on your phone</p>
+              </div>
+              <div class="qr-proj-frame"><canvas id="qrProjCanvas"></canvas></div>
+              <div class="lumi-code" id="qrProjRoom" style="font-size:13px;">Room: defense-2026</div>
+              <p class="lumi-code lab-subtitle" id="qrProjUrl" style="margin:0;word-break:break-all;font-size:11.5px;"></p>
+            </aside>
+
             <div class="exp-results-col">
               <div class="row-between">
                 <h3 class="lumi-headline-s" style="margin:0;">Live Results</h3>
@@ -1474,17 +1567,19 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                 <div class="trial-live-grid" id="liveTrialBars"></div>
               </div>
 
-              <div>
-                <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Accuracy by English level (%)</p>
-                <div class="chart-box" style="height:200px;"><canvas id="accChart"></canvas></div>
+              <div class="exp-charts-pair">
+                <div>
+                  <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Accuracy by English level (%)</p>
+                  <div class="chart-box" style="height:200px;"><canvas id="accChart"></canvas></div>
+                </div>
+
+                <div>
+                  <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Average reaction time by English level (ms)</p>
+                  <div class="chart-box" style="height:180px;"><canvas id="rtChart"></canvas></div>
+                </div>
               </div>
 
-              <div>
-                <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Average reaction time by English level (ms)</p>
-                <div class="chart-box" style="height:180px;"><canvas id="rtChart"></canvas></div>
-              </div>
-
-              <div class="row">
+              <div class="row exp-actions-row">
                 <button type="button" class="lumi-btn lumi-btn--small" id="csvBtn">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   <span>Export CSV</span>
@@ -1493,7 +1588,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                   <span>Clear Local Cache</span>
                 </button>
               </div>
-              <p class="lumi-body-s lab-subtitle" style="margin:0;">CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.</p>
+              <p class="lumi-body-s lab-subtitle exp-csv-note" style="margin:0;">CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.</p>
             </div>
           </div>
         </div>
@@ -2857,9 +2952,15 @@ var QRCode = (function () {
   }
   function setLivePill(online, text) {
     var p = $("liveStatusPill");
-    if (!p) return;
-    p.classList.toggle("is-online", !!online);
-    $("liveStatusText").textContent = text;
+    if (p) {
+      p.classList.toggle("is-online", !!online);
+      $("liveStatusText").textContent = text;
+    }
+    var pp = $("projLivePill");
+    if (pp) {
+      pp.classList.toggle("is-online", !!online);
+      $("projStatusText").textContent = text;
+    }
   }
 
   function joinUrl() {
@@ -2872,6 +2973,11 @@ var QRCode = (function () {
     if ($("liveProjectorPanel") && !$("liveProjectorPanel").hidden) {
       QRCode.drawToCanvas($("qrCanvas"), url);
     }
+    if (document.body.classList.contains("projector-mode")) {
+      $("qrProjRoom").textContent = "Room: " + activeRoom;
+      $("qrProjUrl").textContent = url;
+      QRCode.drawToCanvas($("qrProjCanvas"), url);
+    }
     if ($("qrModal") && !$("qrModal").hidden) {
       $("qrModalRoomLabel").textContent = "Room: " + activeRoom;
       $("qrModalUrl").textContent = url;
@@ -2879,11 +2985,21 @@ var QRCode = (function () {
     }
   }
 
+  function setProjectorMode(on) {
+    document.body.classList.toggle("projector-mode", !!on);
+    if (on) { showTab("exp"); renderQR(); }
+    requestAnimationFrame(function () { drawExpStats(); renderQR(); });
+  }
+  $("projectorModeBtn").addEventListener("click", function () { setProjectorMode(true); });
+  $("exitProjectorBtn").addEventListener("click", function () { setProjectorMode(false); });
+  $("projResetBtn").addEventListener("click", function () { $("resetServerBtn").click(); });
+
   function syncAdminUI() {
     var unlocked = !!adminPin;
     $("adminBtnIcon").innerHTML = unlocked ? SVG_UNLOCK : SVG_LOCK;
     $("adminBtnLabel").textContent = unlocked ? "Lock Admin" : "Admin";
     $("liveProjectorPanel").hidden = !unlocked;
+    if (!unlocked) setProjectorMode(false);
     if (unlocked) renderQR();
   }
   function openAdminModal() {
@@ -2902,7 +3018,7 @@ var QRCode = (function () {
   $("adminCloseBtn").addEventListener("click", function () { $("adminModal").hidden = true; });
   $("adminModal").addEventListener("click", function (e) { if (e.target === $("adminModal")) $("adminModal").hidden = true; });
 
-  // Hidden shortcut: 5 taps on brand logo or Ctrl+Shift+A opens Admin
+  // Hidden shortcut: 5 taps on brand logo or Ctrl+Shift+A opens Admin; Esc exits Projector Mode
   var brandTaps = 0, brandTapTimer = null;
   document.querySelector(".brand-block").addEventListener("click", function () {
     brandTaps++;
@@ -2911,6 +3027,7 @@ var QRCode = (function () {
     if (brandTaps >= 5) { brandTaps = 0; showTab("exp"); openAdminModal(); }
   });
   window.addEventListener("keydown", function (e) {
+    if (e.key === "Escape" && document.body.classList.contains("projector-mode")) { setProjectorMode(false); }
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); showTab("exp"); openAdminModal(); }
   });
 
