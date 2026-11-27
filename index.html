@@ -569,29 +569,42 @@ select.lumi-select {
 .tab-panel.is-active { display: flex; }
 @keyframes lumiFade { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
 
-/* Phone Join Mode (when opened via QR ?join=...) */
 body.join-mode .app-layout {
-  grid-template-columns: minmax(0, 760px);
+  grid-template-columns: minmax(0, 680px);
   justify-content: center;
-  padding: 14px;
+  padding: 10px;
+  gap: 10px;
 }
 body.join-mode .app-sidebar { display: none; }
 body.join-mode .exp-results-col { display: none; }
 body.join-mode .exp-grid { grid-template-columns: minmax(0, 1fr); }
 body.join-mode .live-projector-panel { display: none; }
-body.join-mode .app-footer { padding-top: 4px; }
+body.join-mode .exp-header-controls { display: none; }
+body.join-mode .app-footer { padding: 4px 8px 12px; font-size: 11.5px; }
+body.join-mode .lab-shell { padding: 16px; border-radius: var(--r-l); gap: 12px; }
+body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !important; }
 .join-banner {
   display: none;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 12px 16px;
+  gap: 10px;
+  padding: 10px 14px;
   background-color: var(--surface-bright);
   border: 1px solid var(--stroke-default);
   border-radius: var(--r-l);
   box-shadow: var(--lumi-sys-elevation--level1);
 }
 body.join-mode .join-banner { display: flex; }
+
+button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+@media (hover: none) {
+  .lumi-btn:hover, .lumi-chip:hover, .quiz-shape-btn:hover:not(:disabled) {
+    background-color: inherit;
+  }
+}
 
 /* Content shells & cards */
 .lab-shell {
@@ -821,13 +834,13 @@ body.join-mode .join-banner { display: flex; }
 .namecard b { font-size: 18px; font-weight: 600; }
 
 /* Quiz & Live Defense */
-.quiz-panel { display: flex; flex-direction: column; gap: 16px; }
+.quiz-panel { display: flex; flex-direction: column; gap: 14px; }
 .quiz-top { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .lumi-progress-bar { width: 100%; height: 8px; background-color: var(--on-surface-low); border-radius: var(--r-full); overflow: hidden; }
 .lumi-progress-fill { height: 100%; background-color: var(--accent-fixed); border-radius: var(--r-full); transition: width 260ms ease; }
-.quiz-prompt-box { background-color: var(--surface-dim); border-radius: var(--r-l); padding: 18px 20px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.quiz-prompt-box { background-color: var(--surface-dim); border-radius: var(--r-l); padding: 16px 18px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .quiz-prompt-box p { margin: 0; }
-.quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.quiz-choices { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
 .quiz-shape-btn {
   appearance: none;
   -webkit-appearance: none;
@@ -836,7 +849,7 @@ body.join-mode .join-banner { display: flex; }
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 14px;
+  padding: 12px;
   min-height: 76px;
   background-color: var(--surface-dim);
   border: 2px solid transparent;
@@ -846,14 +859,18 @@ body.join-mode .join-banner { display: flex; }
   font-family: var(--ff-sans);
   font-size: 15px;
   font-weight: 500;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 140ms ease, border-color 140ms ease, transform 90ms ease;
 }
+.quiz-shape-btn:active:not(:disabled) { transform: scale(0.97); border-color: var(--primary); }
 .quiz-shape-btn:hover:not(:disabled) { background-color: var(--surface-container-high); border-color: var(--stroke-default); }
-.quiz-canvas-wrap { position: relative; width: 100%; height: 168px; overflow: hidden; border-radius: var(--r-m); background-color: var(--surface-bright); }
+.quiz-canvas-wrap { position: relative; width: 100%; height: 164px; overflow: hidden; border-radius: var(--r-m); background-color: var(--surface-bright); }
 .quiz-canvas-wrap canvas { display: block; width: 100%; height: 100%; }
-.quiz-summary { background-color: var(--surface-dim); border-radius: var(--r-l); padding: 24px 20px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.quiz-summary { background-color: var(--surface-dim); border-radius: var(--r-l); padding: 22px 18px; display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; }
 .quiz-summary p, .quiz-summary h3 { margin: 0; }
-.exp-setup-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; width: 100%; max-width: 420px; text-align: left; }
+.setup-section { width: 100%; display: flex; flex-direction: column; gap: 8px; text-align: left; margin-top: 6px; }
+.setup-chips { display: flex; flex-wrap: wrap; gap: 7px; }
+.setup-chips .lumi-chip { min-height: 38px; padding: 0 14px; background-color: var(--surface-bright); border: 1px solid var(--stroke-default); font-size: 14px; }
+.setup-chips .lumi-chip.is-active { background-color: var(--accent-container); border-color: var(--primary); }
 
 .live-projector-panel {
   background-color: var(--surface-dim);
@@ -863,7 +880,9 @@ body.join-mode .join-banner { display: flex; }
   grid-template-columns: auto minmax(0, 1fr);
   gap: 20px;
   align-items: center;
+  border: 1px solid var(--stroke-default);
 }
+.live-projector-panel[hidden] { display: none; }
 .qr-frame {
   width: 154px;
   height: 154px;
@@ -875,22 +894,106 @@ body.join-mode .join-banner { display: flex; }
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  cursor: pointer;
 }
 .qr-frame canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 .live-pill {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 3px 10px;
+  padding: 4px 11px;
   border-radius: var(--r-full);
   font-size: 12px;
   font-weight: 600;
-  background-color: var(--surface-bright);
+  background-color: var(--surface-dim);
   border: 1px solid var(--stroke-default);
   color: var(--on-surface-variant);
 }
 .live-pill.is-online { background-color: var(--positive-container); color: var(--positive); border-color: transparent; }
 .live-dot { width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+
+.live-ticker {
+  background-color: var(--surface-dim);
+  border-radius: var(--r-m);
+  padding: 9px 12px;
+  font-size: 12.5px;
+  color: var(--on-surface-variant);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.trial-live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
+  gap: 7px;
+}
+.trial-live-item {
+  background-color: var(--surface-dim);
+  border-radius: var(--r-s);
+  padding: 7px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.trial-live-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 11.5px;
+  gap: 4px;
+}
+.trial-live-bar {
+  height: 4px;
+  border-radius: 99px;
+  background-color: var(--on-surface-low);
+  overflow: hidden;
+}
+.trial-live-fill {
+  height: 100%;
+  border-radius: 99px;
+  transition: width 220ms ease;
+}
+
+/* Modals (Admin PIN & Fullscreen QR) */
+.modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  background-color: rgba(0, 0, 0, 0.48);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+.modal-backdrop[hidden] { display: none; }
+.modal-card {
+  width: 100%;
+  max-width: 400px;
+  background-color: var(--surface-bright);
+  border: 1px solid var(--stroke-default);
+  border-radius: var(--r-xl);
+  padding: 22px;
+  box-shadow: var(--lumi-sys-elevation--level2);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.modal-card--qr {
+  max-width: 440px;
+  align-items: center;
+  text-align: center;
+}
+.qr-big-frame {
+  width: 280px;
+  height: 280px;
+  padding: 14px;
+  background-color: #ffffff;
+  border-radius: var(--r-l);
+  border: 1px solid var(--stroke-default);
+}
+.qr-big-frame canvas { width: 100%; height: 100%; display: block; image-rendering: pixelated; }
 
 .app-footer { text-align: center; color: var(--on-surface-variant); font-size: 12.5px; padding: 6px 12px 18px; }
 .flash { animation: lumiPulse 550ms ease; }
@@ -906,8 +1009,12 @@ body.join-mode .join-banner { display: flex; }
   .sidebar-foot .lumi-btn { width: auto; }
 }
 @media (max-width: 720px) {
-  .lab-shell { padding: 18px; border-radius: var(--r-l); }
-  .viz-grid, .grid2, .grid2e, .vs-cards, .quiz-choices, .exp-setup-row, .live-projector-panel { grid-template-columns: minmax(0, 1fr); }
+  .lab-shell { padding: 16px; border-radius: var(--r-l); }
+  .viz-grid, .grid2, .grid2e, .vs-cards, .live-projector-panel { grid-template-columns: minmax(0, 1fr); }
+  .quiz-choices.is-text { grid-template-columns: minmax(0, 1fr); }
+  .quiz-choices.is-shapes { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .quiz-choices.is-shapes .quiz-shape-btn { padding: 10px; }
+  .quiz-canvas-wrap { height: 142px; }
   .vs-inputs { grid-template-columns: minmax(0, 1fr); }
   .vs-badge { width: fit-content; height: 32px; }
   .canvas-stage { height: 252px; }
@@ -1298,43 +1405,45 @@ body.join-mode .join-banner { display: flex; }
           <div class="lab-header">
             <div class="lab-title-group">
               <h2 class="lumi-headline-m">Blind Experiment &amp; Live Stats</h2>
-              <p class="lumi-body-m lab-subtitle">12 quick trials. Answer on instinct. PhonoLab measures reaction time in milliseconds (ms).</p>
+              <p class="lumi-body-m lab-subtitle">12 quick trials. Answer on instinct. Every tap updates live results immediately.</p>
             </div>
-            <div class="row">
+            <div class="row exp-header-controls">
               <span class="live-pill" id="liveStatusPill"><span class="live-dot"></span><span id="liveStatusText">Local offline mode</span></span>
-              <button type="button" class="lumi-btn lumi-btn--small" id="toggleQrBtn">
-                <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="3" height="3"/><line x1="21" y1="14" x2="21" y2="21"/><line x1="14" y1="21" x2="21" y2="21"/></svg>
-                <span>Live Defense QR</span>
+              <button type="button" class="lumi-btn lumi-btn--small" id="adminToggleBtn" title="Presenter / Admin controls">
+                <span id="adminBtnIcon" style="display:inline-flex;"></span>
+                <span id="adminBtnLabel">Admin</span>
               </button>
             </div>
           </div>
 
-          <!-- Live Defense Projector & QR Panel -->
+          <!-- Admin-Only Live Defense Projector & Room Panel -->
           <div class="live-projector-panel" id="liveProjectorPanel" hidden>
-            <div class="qr-frame" title="Scan to open the Blind Experiment on a phone">
+            <div class="qr-frame" id="qrFrameBtn" title="Click to enlarge QR code for projector">
               <canvas id="qrCanvas"></canvas>
             </div>
             <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
               <div class="row-between">
                 <div>
-                  <h3 class="lumi-headline-s" style="margin:0;">Live Audience Session</h3>
-                  <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;">Participants scan the QR code on their phones. Results stream straight into the charts below.</p>
+                  <h3 class="lumi-headline-s" style="margin:0;">Admin Live Room</h3>
+                  <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;">Create or switch room, project QR code for phones, or reset server results.</p>
                 </div>
+                <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn">Full-screen QR</button>
               </div>
               <div class="row">
-                <div class="lumi-input-group" style="max-width:230px;">
-                  <label class="lumi-input-label" for="sessionInput">Session room ID</label>
+                <div class="lumi-input-group" style="max-width:210px;">
+                  <label class="lumi-input-label" for="sessionInput">Room ID</label>
                   <input type="text" id="sessionInput" class="lumi-input" value="defense-2026" maxlength="32" style="min-height:38px;" spellcheck="false">
                 </div>
                 <div style="display:flex;gap:8px;align-items:flex-end;padding-top:20px;flex-wrap:wrap;">
-                  <button type="button" class="lumi-btn lumi-btn--small" id="applySessionBtn">Apply room</button>
+                  <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="applySessionBtn">Publish room</button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="newRoomBtn">New room</button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="copyJoinBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span id="copyJoinLabel">Copy invite link</span>
+                    <span id="copyJoinLabel">Copy link</span>
                   </button>
-                  <button type="button" class="lumi-btn lumi-btn--small" id="syncNowBtn">
-                    <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                    <span>Refresh</span>
+                  <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="resetServerBtn">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
+                    <span>Reset Server Room</span>
                   </button>
                 </div>
               </div>
@@ -1343,25 +1452,35 @@ body.join-mode .join-banner { display: flex; }
           </div>
 
           <div class="grid2 exp-grid">
-            <div class="surface-box" style="padding:20px;min-height:400px;justify-content:center;">
+            <div class="surface-box exp-stage-box" style="padding:20px;min-height:400px;justify-content:center;">
               <div id="expStage" class="quiz-panel"></div>
             </div>
 
-            <div class="exp-results-col" style="display:flex;flex-direction:column;gap:14px;">
+            <div class="exp-results-col" style="display:flex;flex-direction:column;gap:12px;">
               <div class="row-between">
-                <h3 class="lumi-headline-s" style="margin:0;">Results</h3>
+                <h3 class="lumi-headline-s" style="margin:0;">Live Results</h3>
                 <span class="lumi-code lab-subtitle" id="resultsSourceLabel" style="font-size:12px;">Local browser</span>
               </div>
               <div class="stat-grid" id="expStats"></div>
 
+              <div class="live-ticker" id="liveTicker">
+                <span>Waiting for the first answer...</span>
+                <span class="lumi-code" id="liveAnswerTotal">0 answers</span>
+              </div>
+
+              <div>
+                <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Live progress per test word (updates from answer #1)</p>
+                <div class="trial-live-grid" id="liveTrialBars"></div>
+              </div>
+
               <div>
                 <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Accuracy by English level (%)</p>
-                <div class="chart-box" style="height:210px;"><canvas id="accChart"></canvas></div>
+                <div class="chart-box" style="height:200px;"><canvas id="accChart"></canvas></div>
               </div>
 
               <div>
                 <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Average reaction time by English level (ms)</p>
-                <div class="chart-box" style="height:190px;"><canvas id="rtChart"></canvas></div>
+                <div class="chart-box" style="height:180px;"><canvas id="rtChart"></canvas></div>
               </div>
 
               <div class="row">
@@ -1369,9 +1488,8 @@ body.join-mode .join-banner { display: flex; }
                   <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   <span>Export CSV</span>
                 </button>
-                <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="clearBtn">
-                  <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                  <span>Clear Local Data</span>
+                <button type="button" class="lumi-btn lumi-btn--small" id="clearBtn">
+                  <span>Clear Local Cache</span>
                 </button>
               </div>
               <p class="lumi-body-s lab-subtitle" style="margin:0;">CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.</p>
@@ -1384,6 +1502,36 @@ body.join-mode .join-banner { display: flex; }
     <footer class="app-footer">
       PhonoLab 2.0 · Research project by Kirill Filonov · Ukhta Technical Lyceum named after G.V. Rassokhin · Ukhta, 2026 · Works 100% offline
     </footer>
+  </div>
+</div>
+
+<!-- Admin PIN Modal -->
+<div class="modal-backdrop" id="adminModal" hidden>
+  <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
+    <div class="row-between">
+      <h3 class="lumi-headline-s" id="adminModalTitle" style="margin:0;">Presenter / Admin Access</h3>
+      <button type="button" class="lumi-btn lumi-btn--small" id="adminCloseBtn">Close</button>
+    </div>
+    <p class="lumi-body-s lab-subtitle" style="margin:0;">Enter your Admin PIN to create rooms, project the QR code, or reset live server results.</p>
+    <div class="lumi-input-group">
+      <label class="lumi-input-label" for="adminPinInput">Admin PIN</label>
+      <input type="password" inputmode="numeric" id="adminPinInput" class="lumi-input" maxlength="20" placeholder="Enter PIN..." autocomplete="off">
+    </div>
+    <p class="lumi-body-s" id="adminPinError" style="margin:0;color:var(--error);" hidden></p>
+    <div class="row" style="justify-content:flex-end;">
+      <button type="button" class="lumi-btn lumi-btn--accent" id="adminSubmitBtn">Unlock</button>
+    </div>
+  </div>
+</div>
+
+<!-- Big Projector QR Modal -->
+<div class="modal-backdrop" id="qrModal" hidden>
+  <div class="modal-card modal-card--qr" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
+    <h3 class="lumi-headline-m" id="qrModalTitle" style="margin:0;">Scan to Join Experiment</h3>
+    <p class="lumi-body-s lab-subtitle" id="qrModalRoomLabel" style="margin:0;"></p>
+    <div class="qr-big-frame"><canvas id="qrBigCanvas"></canvas></div>
+    <p class="lumi-code lab-subtitle" id="qrModalUrl" style="margin:0;word-break:break-all;font-size:12px;"></p>
+    <button type="button" class="lumi-btn" id="qrModalCloseBtn">Close</button>
   </div>
 </div>
 
@@ -2688,10 +2836,18 @@ var QRCode = (function () {
   ];
   var SHARP_PARAMS = { sharpness: 95, softness: 5, size: 55, energy: 78, wave: 0, speedMult: 1.1, unitCount: 7, phonesthemes: [] };
   var ROUND_PARAMS = { sharpness: 6, softness: 94, size: 65, energy: 36, wave: 0.35, speedMult: 0.85, unitCount: 6, phonesthemes: [] };
-  var session = null, memoryOnly = [], remoteData = [], remoteConnected = false, pollTimer = null, ws = null;
+  var session = null, memoryOnly = [], remoteData = [], remoteConnected = false, lastRemoteSig = "", pollTimer = null, ws = null;
+  var selectedAge = AGES[2], selectedLevel = LEVELS[1], answering = false;
+  var ADMIN_PIN_KEY = "phonolab_admin_pin";
+  var adminPin = "";
+  try { adminPin = sessionStorage.getItem(ADMIN_PIN_KEY) || ""; } catch (e) {}
+
+  var SVG_LOCK = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+  var SVG_UNLOCK = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
 
   var urlParams = new URLSearchParams(window.location.search);
-  var activeRoom = (urlParams.get("join") || urlParams.get("room") || LIVE_CONFIG.defaultSession || "defense-2026").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "defense-2026";
+  var explicitRoom = (urlParams.get("join") || urlParams.get("room") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32);
+  var activeRoom = explicitRoom || LIVE_CONFIG.defaultSession || "defense-2026";
   var isJoinMode = urlParams.has("join");
   if ($("sessionInput")) $("sessionInput").value = activeRoom;
 
@@ -2710,35 +2866,144 @@ var QRCode = (function () {
     return base + "?join=" + encodeURIComponent(activeRoom);
   }
   function renderQR() {
-    var panel = $("liveProjectorPanel");
-    if (!panel || panel.hidden) return;
     var url = joinUrl();
-    $("joinUrlPreview").textContent = url;
-    QRCode.drawToCanvas($("qrCanvas"), url);
+    if ($("joinUrlPreview")) $("joinUrlPreview").textContent = url;
+    if ($("liveProjectorPanel") && !$("liveProjectorPanel").hidden) {
+      QRCode.drawToCanvas($("qrCanvas"), url);
+    }
+    if ($("qrModal") && !$("qrModal").hidden) {
+      $("qrModalRoomLabel").textContent = "Room: " + activeRoom;
+      $("qrModalUrl").textContent = url;
+      QRCode.drawToCanvas($("qrBigCanvas"), url);
+    }
   }
-  $("toggleQrBtn").addEventListener("click", function () {
-    var panel = $("liveProjectorPanel");
-    panel.hidden = !panel.hidden;
-    if (!panel.hidden) renderQR();
+
+  function syncAdminUI() {
+    var unlocked = !!adminPin;
+    $("adminBtnIcon").innerHTML = unlocked ? SVG_UNLOCK : SVG_LOCK;
+    $("adminBtnLabel").textContent = unlocked ? "Lock Admin" : "Admin";
+    $("liveProjectorPanel").hidden = !unlocked;
+    if (unlocked) renderQR();
+  }
+  function openAdminModal() {
+    if (adminPin) {
+      adminPin = "";
+      try { sessionStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
+      syncAdminUI();
+      return;
+    }
+    $("adminPinInput").value = "";
+    $("adminPinError").hidden = true;
+    $("adminModal").hidden = false;
+    setTimeout(function () { $("adminPinInput").focus(); }, 30);
+  }
+  $("adminToggleBtn").addEventListener("click", openAdminModal);
+  $("adminCloseBtn").addEventListener("click", function () { $("adminModal").hidden = true; });
+  $("adminModal").addEventListener("click", function (e) { if (e.target === $("adminModal")) $("adminModal").hidden = true; });
+
+  // Hidden shortcut: 5 taps on brand logo or Ctrl+Shift+A opens Admin
+  var brandTaps = 0, brandTapTimer = null;
+  document.querySelector(".brand-block").addEventListener("click", function () {
+    brandTaps++;
+    clearTimeout(brandTapTimer);
+    brandTapTimer = setTimeout(function () { brandTaps = 0; }, 1200);
+    if (brandTaps >= 5) { brandTaps = 0; showTab("exp"); openAdminModal(); }
   });
-  $("applySessionBtn").addEventListener("click", function () {
-    activeRoom = ($("sessionInput").value || "defense-2026").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "defense-2026";
-    $("sessionInput").value = activeRoom;
-    renderQR();
-    if (hasRemote()) { fetchRemoteResults(); connectRealtime(); }
+  window.addEventListener("keydown", function (e) {
+    if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); showTab("exp"); openAdminModal(); }
   });
+
+  function callRpc(fnName, payload) {
+    var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/rpc/" + fnName;
+    return fetch(endpoint, { method: "POST", headers: sbHeaders(), body: JSON.stringify(payload) })
+      .then(function (r) { if (!r.ok) throw new Error("RPC " + r.status); return r.json(); });
+  }
+  function verifyAdminPin() {
+    var pin = $("adminPinInput").value.trim();
+    if (!pin) return;
+    $("adminSubmitBtn").disabled = true;
+    $("adminPinError").hidden = true;
+    callRpc("admin_verify", { pin_input: pin })
+      .then(function (ok) {
+        $("adminSubmitBtn").disabled = false;
+        if (ok === true) {
+          adminPin = pin;
+          try { sessionStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
+          $("adminModal").hidden = true;
+          syncAdminUI();
+        } else {
+          $("adminPinError").textContent = "Wrong PIN.";
+          $("adminPinError").hidden = false;
+        }
+      })
+      .catch(function () {
+        $("adminSubmitBtn").disabled = false;
+        $("adminPinError").textContent = "Server unreachable. Check Internet connection.";
+        $("adminPinError").hidden = false;
+      });
+  }
+  $("adminSubmitBtn").addEventListener("click", verifyAdminPin);
+  $("adminPinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyAdminPin(); });
+
+  function publishRoom(roomName) {
+    var clean = (roomName || "defense-2026").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "defense-2026";
+    if (!adminPin) return;
+    $("applySessionBtn").disabled = true;
+    callRpc("admin_set_room", { pin_input: adminPin, new_room: clean })
+      .then(function (savedRoom) {
+        $("applySessionBtn").disabled = false;
+        activeRoom = savedRoom;
+        $("sessionInput").value = activeRoom;
+        lastRemoteSig = "";
+        renderQR();
+        fetchRemoteResults(true);
+      })
+      .catch(function () {
+        $("applySessionBtn").disabled = false;
+        alert("Could not publish room. Check connection or Admin PIN.");
+      });
+  }
+  $("applySessionBtn").addEventListener("click", function () { publishRoom($("sessionInput").value); });
+  $("newRoomBtn").addEventListener("click", function () {
+    var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
+    var nextName = "room-" + p(d.getHours()) + p(d.getMinutes()) + "-" + p(d.getSeconds());
+    $("sessionInput").value = nextName;
+    publishRoom(nextName);
+  });
+  $("resetServerBtn").addEventListener("click", function () {
+    if (!adminPin) return;
+    if (!confirm('Delete ALL live server results in room "' + activeRoom + '" for everyone? This cannot be undone.')) return;
+    $("resetServerBtn").disabled = true;
+    callRpc("admin_reset_session", { pin_input: adminPin, target_session: activeRoom })
+      .then(function () {
+        $("resetServerBtn").disabled = false;
+        remoteData = [];
+        lastRemoteSig = "reset-" + Date.now();
+        store.del(KEY);
+        memoryOnly = [];
+        drawExpStats();
+        if (!session) expIntro();
+      })
+      .catch(function () {
+        $("resetServerBtn").disabled = false;
+        alert("Reset failed. Check connection or Admin PIN.");
+      });
+  });
+
+  function openBigQr() { $("qrModal").hidden = false; renderQR(); }
+  $("qrFrameBtn").addEventListener("click", openBigQr);
+  $("bigQrBtn").addEventListener("click", openBigQr);
+  $("qrModalCloseBtn").addEventListener("click", function () { $("qrModal").hidden = true; });
+  $("qrModal").addEventListener("click", function (e) { if (e.target === $("qrModal")) $("qrModal").hidden = true; });
+
   $("copyJoinBtn").addEventListener("click", function () {
     var url = joinUrl();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {
         $("copyJoinLabel").textContent = "Copied";
-        setTimeout(function () { $("copyJoinLabel").textContent = "Copy invite link"; }, 1600);
+        setTimeout(function () { $("copyJoinLabel").textContent = "Copy link"; }, 1600);
       }).catch(function () {});
     }
-  });
-  $("syncNowBtn").addEventListener("click", function () {
-    if (hasRemote()) fetchRemoteResults();
-    else drawExpStats();
   });
   $("exitJoinBtn").addEventListener("click", function () {
     document.body.classList.remove("join-mode");
@@ -2751,33 +3016,93 @@ var QRCode = (function () {
     if (/^eyJ/.test(LIVE_CONFIG.supabaseAnonKey)) h["Authorization"] = "Bearer " + LIVE_CONFIG.supabaseAnonKey;
     return h;
   }
-  function fetchRemoteResults() {
+  function syncActiveRoomSetting() {
+    if (!hasRemote() || explicitRoom) return Promise.resolve();
+    var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/phonolab_settings?id=eq.1&select=active_room";
+    return fetch(endpoint, { headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        if (rows && rows[0] && rows[0].active_room && rows[0].active_room !== activeRoom) {
+          activeRoom = rows[0].active_room;
+          if ($("sessionInput")) $("sessionInput").value = activeRoom;
+          if ($("joinSessionBannerText")) $("joinSessionBannerText").textContent = "Live Experiment · Room: " + activeRoom;
+          renderQR();
+        }
+      }).catch(function () {});
+  }
+  function fetchRemoteResults(forceRedraw) {
     if (!hasRemote()) { remoteConnected = false; setLivePill(false, "Local offline mode"); return; }
     var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") +
-      "/rest/v1/phonolab_results?session_id=eq." + encodeURIComponent(activeRoom) +
-      "&select=participant_id,created_at,age_group,english_level,answers&order=created_at.asc&limit=500";
+      "/rest/v1/phonolab_answers?session_id=eq." + encodeURIComponent(activeRoom) +
+      "&select=id,created_at,participant_id,age_group,english_level,trial_num,task_type,stimulus,choice,expected,correct,rt&order=id.asc&limit=3000";
     fetch(endpoint, { headers: sbHeaders() })
       .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
       .then(function (rows) {
         remoteConnected = true;
-        remoteData = (rows || []).map(function (row) {
-          return {
-            id: row.participant_id,
-            date: (row.created_at || "").slice(0, 16).replace("T", " "),
-            age: row.age_group,
-            level: row.english_level,
-            answers: Array.isArray(row.answers) ? row.answers : []
-          };
+        rows = rows || [];
+        var sig = activeRoom + ":" + rows.length + ":" + (rows.length ? rows[rows.length - 1].id : 0);
+        var byParticipant = {}, ordered = [];
+        rows.forEach(function (row) {
+          var p = byParticipant[row.participant_id];
+          if (!p) {
+            p = {
+              id: row.participant_id,
+              date: (row.created_at || "").slice(0, 16).replace("T", " "),
+              age: row.age_group,
+              level: row.english_level,
+              answers: []
+            };
+            byParticipant[row.participant_id] = p;
+            ordered.push(p);
+          }
+          p.answers.push({
+            id: row.id,
+            trial: row.trial_num,
+            type: row.task_type,
+            stimulus: row.stimulus,
+            choice: row.choice,
+            expected: row.expected,
+            correct: row.correct,
+            rt: row.rt
+          });
         });
-        setLivePill(true, "Live: " + activeRoom + " (" + remoteData.length + ")");
+        remoteData = ordered;
+        setLivePill(true, "Live: " + activeRoom + " (" + remoteData.length + "p / " + rows.length + "a)");
         $("resultsSourceLabel").textContent = "Live room: " + activeRoom;
-        if (!session && $("startBtn")) expIntro();
-        drawExpStats();
+        if (!session && $("startBtn")) {
+          var pc = $("introCountBadge");
+          if (pc) pc.textContent = String(remoteData.length);
+        }
+        if (forceRedraw || sig !== lastRemoteSig) {
+          lastRemoteSig = sig;
+          drawExpStats();
+        }
       })
       .catch(function () {
         remoteConnected = false;
         setLivePill(false, "Live unavailable · using local");
       });
+  }
+  function pushSingleAnswer(rec, ans) {
+    if (!hasRemote()) return Promise.resolve(false);
+    var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/phonolab_answers";
+    return fetch(endpoint, {
+      method: "POST",
+      headers: Object.assign({ "Prefer": "resolution=ignore-duplicates,return=minimal" }, sbHeaders()),
+      body: JSON.stringify({
+        session_id: activeRoom,
+        participant_id: rec.id,
+        age_group: rec.age,
+        english_level: rec.level,
+        trial_num: ans.trial,
+        task_type: ans.type,
+        stimulus: ans.stimulus,
+        choice: ans.choice,
+        expected: ans.expected,
+        correct: ans.correct,
+        rt: ans.rt
+      })
+    }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
   function pushRemoteResult(rec) {
     if (!hasRemote()) return Promise.resolve(false);
@@ -2797,7 +3122,9 @@ var QRCode = (function () {
   function connectRealtime() {
     if (!hasRemote()) return;
     if (pollTimer) clearInterval(pollTimer);
-    pollTimer = setInterval(function () { if (current === "exp" && !isJoinMode) fetchRemoteResults(); }, 2500);
+    pollTimer = setInterval(function () {
+      if (current === "exp" && !isJoinMode) fetchRemoteResults(false);
+    }, 1500);
     try {
       if (ws) ws.close();
       var wsUrl = LIVE_CONFIG.supabaseUrl.replace(/^http/, "ws").replace(/\/$/, "") +
@@ -2806,10 +3133,19 @@ var QRCode = (function () {
       var hb = null;
       ws.onopen = function () {
         ws.send(JSON.stringify({
-          topic: "realtime:public:phonolab_results",
+          topic: "realtime:public:phonolab_answers",
           event: "phx_join",
-          payload: { config: { postgres_changes: [{ event: "INSERT", schema: "public", table: "phonolab_results" }] } },
+          payload: { config: { postgres_changes: [
+            { event: "INSERT", schema: "public", table: "phonolab_answers" },
+            { event: "DELETE", schema: "public", table: "phonolab_answers" }
+          ] } },
           ref: "1"
+        }));
+        ws.send(JSON.stringify({
+          topic: "realtime:public:phonolab_settings",
+          event: "phx_join",
+          payload: { config: { postgres_changes: [{ event: "UPDATE", schema: "public", table: "phonolab_settings" }] } },
+          ref: "2"
         }));
         hb = setInterval(function () {
           if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
@@ -2818,7 +3154,13 @@ var QRCode = (function () {
       ws.onmessage = function (ev) {
         try {
           var msg = JSON.parse(ev.data);
-          if (msg.event === "postgres_changes") fetchRemoteResults();
+          if (msg.event === "postgres_changes") {
+            if (msg.payload && msg.payload.data && msg.payload.data.table === "phonolab_settings") {
+              syncActiveRoomSetting().then(function () { fetchRemoteResults(true); });
+            } else {
+              fetchRemoteResults(false);
+            }
+          }
         } catch (_) {}
       };
       ws.onclose = function () { if (hb) clearInterval(hb); };
@@ -2841,25 +3183,44 @@ var QRCode = (function () {
     $("expStage").innerHTML =
       '<div class="quiz-prompt-box">' +
       '<p class="lumi-headline-s">Before we start</p>' +
-      '<p class="lumi-body-s lab-subtitle">Rounds 1–6: match a word to a shape. Rounds 7–12: guess the meaning of a made-up word. Answer quickly!</p>' +
-      '<div class="exp-setup-row" style="margin-top:8px;">' +
-      '<div class="lumi-input-group"><label class="lumi-input-label" for="ageSel">Age group</label><select id="ageSel" class="lumi-select">' + AGES.map(function (a) { return '<option>' + a + '</option>'; }).join("") + '</select></div>' +
-      '<div class="lumi-input-group"><label class="lumi-input-label" for="lvlSel">English level</label><select id="lvlSel" class="lumi-select">' + LEVELS.map(function (a) { return '<option>' + a + '</option>'; }).join("") + '</select></div>' +
-      '</div></div>' +
-      '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;">' +
-      '<button type="button" class="lumi-btn lumi-btn--accent" id="startBtn">' + SVG.play + '<span>Start the experiment</span></button>' +
-      '<span class="lumi-body-s lab-subtitle">Participants recorded: <b class="lumi-code">' + n + '</b></span>' +
+      '<p class="lumi-body-s lab-subtitle">12 quick questions (~30 sec). Answer fast on first feeling!</p>' +
+      '<div class="setup-section">' +
+      '<span class="lumi-input-label">Age group</span>' +
+      '<div class="setup-chips" id="ageChips">' + AGES.map(function (a) {
+        return '<button type="button" class="lumi-chip' + (a === selectedAge ? " is-active" : "") + '" data-age="' + esc(a) + '">' + esc(a) + '</button>';
+      }).join("") + '</div></div>' +
+      '<div class="setup-section">' +
+      '<span class="lumi-input-label">English level</span>' +
+      '<div class="setup-chips" id="lvlChips">' + LEVELS.map(function (l) {
+        return '<button type="button" class="lumi-chip' + (l === selectedLevel ? " is-active" : "") + '" data-lvl="' + esc(l) + '">' + esc(l) + '</button>';
+      }).join("") + '</div></div>' +
+      '</div>' +
+      '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">' +
+      '<button type="button" class="lumi-btn lumi-btn--accent" id="startBtn" style="width:100%;max-width:320px;min-height:48px;font-size:15.5px;">' + SVG.play + '<span>Start the experiment</span></button>' +
+      '<span class="lumi-body-s lab-subtitle">Participants in room: <b class="lumi-code" id="introCountBadge">' + n + '</b></span>' +
       '</div>';
+    $("ageChips").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-age]"); if (!b) return;
+      selectedAge = b.getAttribute("data-age");
+      $("ageChips").querySelectorAll(".lumi-chip").forEach(function (c) { c.classList.toggle("is-active", c === b); });
+    });
+    $("lvlChips").addEventListener("click", function (e) {
+      var b = e.target.closest("[data-lvl]"); if (!b) return;
+      selectedLevel = b.getAttribute("data-lvl");
+      $("lvlChips").querySelectorAll(".lumi-chip").forEach(function (c) { c.classList.toggle("is-active", c === b); });
+    });
     $("startBtn").addEventListener("click", function () {
+      var rand = Math.random().toString(36).slice(2, 6).toUpperCase();
       session = {
-        id: "P" + String(loadData().length + 1).padStart(3, "0") + "-" + Date.now().toString(36).toUpperCase(),
-        date: localStamp(), age: $("ageSel").value, level: $("lvlSel").value, answers: [], i: 0, t0: 0
+        id: "P" + String(allData().length + 1).padStart(3, "0") + "-" + Date.now().toString(36).toUpperCase() + rand,
+        date: localStamp(), age: selectedAge, level: selectedLevel, answers: [], i: 0, t0: 0
       };
       nextTrial();
     });
   }
   function nextTrial() {
     if (session.i >= TRIALS.length) return finish();
+    answering = false;
     var tr = TRIALS[session.i], html;
     var prog = '<div class="quiz-top"><span class="lumi-body-s lab-subtitle">Round ' + (session.i + 1) + ' of 12 · ' + tr.type + '</span>' +
       '<span class="lumi-code">' + Math.round((session.i / 12) * 100) + '%</span></div>' +
@@ -2867,13 +3228,13 @@ var QRCode = (function () {
     if (tr.type === "Bouba-Kiki") {
       var left = tr.sharpLeft ? "sharp" : "round", right = tr.sharpLeft ? "round" : "sharp";
       html = prog + '<div class="quiz-prompt-box"><p class="lumi-body-s lab-subtitle">' + esc(tr.q) + '</p><p class="lumi-display-s">' + esc(tr.word) + '</p></div>' +
-        '<div class="quiz-choices">' +
+        '<div class="quiz-choices is-shapes">' +
         '<button type="button" class="quiz-shape-btn" data-a="' + left + '"><div class="quiz-canvas-wrap"><canvas id="shpL"></canvas></div><span>Shape A</span></button>' +
         '<button type="button" class="quiz-shape-btn" data-a="' + right + '"><div class="quiz-canvas-wrap"><canvas id="shpR"></canvas></div><span>Shape B</span></button>' +
         '</div>';
     } else {
       html = prog + '<div class="quiz-prompt-box"><p class="lumi-body-s lab-subtitle">' + esc(tr.q) + '</p><p class="lumi-display-s">' + esc(tr.word) + '</p></div>' +
-        '<div class="quiz-choices">' +
+        '<div class="quiz-choices is-text">' +
         tr.opts.map(function (o, i) { return '<button type="button" class="quiz-shape-btn" data-a="' + i + '">' + esc(o) + '</button>'; }).join("") +
         '</div>';
     }
@@ -2881,7 +3242,7 @@ var QRCode = (function () {
     renderExpTrialShapes();
     var btns = $("expStage").querySelectorAll(".quiz-shape-btn");
     for (var b = 0; b < btns.length; b++) btns[b].addEventListener("click", answer);
-    session.t0 = performance.now();
+    requestAnimationFrame(function () { if (session) session.t0 = performance.now(); });
   }
   function renderExpTrialShapes() {
     if (!session || session.i >= TRIALS.length || current !== "exp") return;
@@ -2892,11 +3253,13 @@ var QRCode = (function () {
       var isSharp = (j === 0) === !!tr.sharpLeft;
       var params = isSharp ? SHARP_PARAMS : ROUND_PARAMS;
       var f = fit(cv); f.ctx.clearRect(0, 0, f.w, f.h);
-      drawProceduralShape(f.ctx, f.w / 2, f.h / 2, Math.min(f.w, f.h) * 0.27, params, lastT, getShapePalette(params), { noGuide: true, noParticles: true });
+      drawProceduralShape(f.ctx, f.w / 2, f.h / 2, Math.min(f.w, f.h) * 0.29, params, lastT, getShapePalette(params), { noGuide: true, noParticles: true });
     });
   }
   function answer() {
-    var rt = Math.round(performance.now() - session.t0);
+    if (answering || !session) return;
+    answering = true;
+    var rt = Math.max(50, Math.round(performance.now() - (session.t0 || performance.now())));
     var tr = TRIALS[session.i], a = this.getAttribute("data-a"), choice, expected, ok;
     if (tr.type === "Bouba-Kiki") {
       choice = a === "sharp" ? "Sharp shape" : "Round shape";
@@ -2905,13 +3268,27 @@ var QRCode = (function () {
     } else {
       choice = tr.opts[+a]; expected = tr.opts[tr.correct]; ok = (+a) === tr.correct;
     }
-    session.answers.push({ trial: session.i + 1, type: tr.type, stimulus: tr.word, choice: choice, expected: expected, correct: ok ? 1 : 0, rt: rt });
-    session.i++; nextTrial();
+    var ans = { trial: session.i + 1, type: tr.type, stimulus: tr.word, choice: choice, expected: expected, correct: ok ? 1 : 0, rt: rt };
+    session.answers.push(ans);
+    if (hasRemote()) {
+      pushSingleAnswer(session, ans).then(function (sent) {
+        if (sent && !isJoinMode) fetchRemoteResults(false);
+      });
+    } else {
+      // Offline live preview after every single tap
+      var idx = memoryOnly.findIndex(function (p) { return p.id === session.id; });
+      if (idx === -1) memoryOnly.push({ id: session.id, date: session.date, age: session.age, level: session.level, answers: session.answers.slice() });
+      else memoryOnly[idx].answers = session.answers.slice();
+      drawExpStats();
+    }
+    session.i++;
+    nextTrial();
   }
   function finish() {
     var d = loadData();
     var rec = { id: session.id, date: session.date, age: session.age, level: session.level, answers: session.answers };
     d.push(rec); var saved = saveData(d);
+    memoryOnly = memoryOnly.filter(function (p) { return p.id !== rec.id; });
     if (!saved) memoryOnly.push(rec);
     var bk = session.answers.filter(function (x) { return x.type === "Bouba-Kiki"; });
     var ps = session.answers.filter(function (x) { return x.type !== "Bouba-Kiki"; });
@@ -2920,22 +3297,28 @@ var QRCode = (function () {
     var totalPct = Math.round((bk.concat(ps).reduce(function (s, x) { return s + x.correct; }, 0) / session.answers.length) * 100);
     $("expStage").innerHTML = '<div class="quiz-summary">' +
       '<div style="color:var(--primary);">' + SVG.award + '</div>' +
-      '<p class="lumi-body-s lab-subtitle">Experiment complete</p>' +
+      '<p class="lumi-body-s lab-subtitle">Thank you! Experiment complete</p>' +
       '<p class="lumi-display-l">' + totalPct + '%</p>' +
       '<div class="stat-grid" style="width:100%;">' +
       '<div class="stat-tile"><span>Bouba–Kiki</span><b>' + acc(bk) + '%</b></div>' +
       '<div class="stat-tile"><span>Phonesthemes</span><b>' + acc(ps) + '%</b></div>' +
       '<div class="stat-tile"><span>Avg time</span><b>' + rt + ' ms</b></div></div>' +
-      '<p class="lumi-body-s lab-subtitle" id="submitRemoteNote">' + (hasRemote() ? "Sending result to live board..." : (saved ? "Saved locally as " + esc(rec.id) : "Browser storage blocked. Export CSV now.")) + '</p>' +
-      '<button type="button" class="lumi-btn lumi-btn--accent" id="againBtn">Next participant</button></div>';
+      '<p class="lumi-body-s lab-subtitle" id="submitRemoteNote">' + (hasRemote() ? "All 12 answers synced live to room " + esc(activeRoom) + "." : (saved ? "Saved locally as " + esc(rec.id) : "Saved in session memory.")) + '</p>' +
+      '<div class="row" style="justify-content:center;width:100%;">' +
+      '<button type="button" class="lumi-btn lumi-btn--accent" id="againBtn">Take again / Next</button>' +
+      (isJoinMode ? '<button type="button" class="lumi-btn" id="exploreFullBtn">Explore PhonoLab</button>' : '') +
+      '</div></div>';
     $("againBtn").addEventListener("click", expIntro);
+    if ($("exploreFullBtn")) {
+      $("exploreFullBtn").addEventListener("click", function () {
+        document.body.classList.remove("join-mode");
+        isJoinMode = false;
+        showTab("studio");
+      });
+    }
     session = null;
     if (hasRemote()) {
-      pushRemoteResult(rec).then(function (ok) {
-        var note = $("submitRemoteNote");
-        if (note) note.textContent = ok ? "Sent to live defense board (" + activeRoom + ")." : "Saved locally (live server unreachable).";
-        if (ok) fetchRemoteResults();
-      });
+      pushRemoteResult(rec).then(function (ok) { if (ok) fetchRemoteResults(true); });
     }
     drawExpStats();
   }
@@ -2959,6 +3342,26 @@ var QRCode = (function () {
       '<div class="stat-tile"><span>Bouba–Kiki</span><b>' + pc(bk) + '</b></div>' +
       '<div class="stat-tile"><span>Phonesthemes</span><b>' + pc(ph) + '</b></div>' +
       '<div class="stat-tile"><span>Avg RT</span><b>' + rt + '</b></div>';
+
+    $("liveAnswerTotal").textContent = all.length + " answer" + (all.length === 1 ? "" : "s");
+    if (all.length) {
+      var latest = all.slice().sort(function (a, b) { return (a.id || 0) - (b.id || 0); }).slice(-1)[0];
+      $("liveTicker").firstElementChild.textContent = "Latest: " + latest.stimulus + " — " + (latest.correct ? "Match" : "Opposite") + " (" + latest.rt + " ms)";
+    } else {
+      $("liveTicker").firstElementChild.textContent = "Waiting for the first answer...";
+    }
+
+    $("liveTrialBars").innerHTML = TRIALS.map(function (tr) {
+      var sub = all.filter(function (a) { return a.stimulus === tr.word; });
+      var pct = sub.length ? Math.round(sub.reduce(function (s, x) { return s + x.correct; }, 0) / sub.length * 100) : 0;
+      var col = tr.type === "Bouba-Kiki" ? "var(--phono-kiki)" : "var(--phono-bouba)";
+      return '<div class="trial-live-item">' +
+        '<div class="trial-live-head"><span style="font-weight:600;color:var(--on-surface);">' + esc(tr.word) + '</span>' +
+        '<span class="lumi-code" style="font-size:11px;color:var(--on-surface-variant);">' + (sub.length ? pct + "% (" + sub.length + ")" : "—") + '</span></div>' +
+        '<div class="trial-live-bar"><div class="trial-live-fill" style="width:' + (sub.length ? pct : 0) + '%;background:' + col + ';"></div></div>' +
+        '</div>';
+    }).join("");
+
     var st = levelStats();
     barChart($("accChart"), st, [{ k: "bk", label: "Bouba–Kiki", color: css("--phono-kiki") }, { k: "ph", label: "Phonestheme", color: css("--phono-bouba") }], 100, "%");
     var maxRt = Math.max.apply(null, st.map(function (s) { return s.rt || 0; }).concat([1000]));
@@ -2988,8 +3391,8 @@ var QRCode = (function () {
     });
   }
   $("clearBtn").addEventListener("click", function () {
-    if (!loadData().length && !memoryOnly.length) { alert("There is no local browser data to clear."); return; }
-    if (confirm("Delete locally saved experiment results from this browser? (Live shared room data on the server is preserved.)")) { store.del(KEY); memoryOnly = []; drawExpStats(); expIntro(); }
+    if (!loadData().length && !memoryOnly.length) { alert("There is no local browser cache to clear."); return; }
+    if (confirm("Clear locally cached results from this browser? (Live server data is not affected.)")) { store.del(KEY); memoryOnly = []; drawExpStats(); expIntro(); }
   });
   $("csvBtn").addEventListener("click", function () {
     var d = allData();
@@ -3043,8 +3446,14 @@ var QRCode = (function () {
 
   /* ================= INIT ================= */
   applyTheme(isDark(), false);
+  syncAdminUI();
   updateStudio(); updateArena(); renderCorpus(); expIntro();
-  if (hasRemote()) { fetchRemoteResults(); connectRealtime(); }
+  if (hasRemote()) {
+    syncActiveRoomSetting().then(function () {
+      fetchRemoteResults(true);
+      connectRealtime();
+    });
+  }
   if (isJoinMode) {
     document.body.classList.add("join-mode");
     $("joinSessionBannerText").textContent = "Live Experiment · Room: " + activeRoom;
