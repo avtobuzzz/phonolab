@@ -479,6 +479,7 @@ select.lumi-select {
   grid-template-columns: 272px minmax(0, 1fr);
   gap: 20px;
   align-items: start;
+  transition: grid-template-columns 300ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .app-sidebar {
@@ -492,6 +493,8 @@ select.lumi-select {
   display: flex;
   flex-direction: column;
   gap: 18px;
+  overflow: hidden;
+  transition: padding 300ms cubic-bezier(0.22, 1, 0.36, 1), border-radius 260ms ease;
 }
 
 .brand-block {
@@ -613,9 +616,30 @@ body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !importa
   justify-content: center;
   cursor: pointer;
   flex-shrink: 0;
-  transition: background-color 150ms ease, border-color 150ms ease;
+  transition: background-color 150ms ease, border-color 150ms ease, transform 180ms ease;
 }
 .burger-btn:hover { background-color: var(--surface-container-high); border-color: var(--primary); }
+.burger-btn:active { transform: scale(0.94); }
+.burger-btn svg line {
+  transform-box: fill-box;
+  transform-origin: center;
+  transition: transform 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease;
+}
+
+.brand-text,
+.nav-item span,
+.sidebar-foot .lumi-btn span:not(#themeIcon):not(#langIcon) {
+  transition: opacity 200ms ease, max-width 280ms cubic-bezier(0.22, 1, 0.36, 1);
+  max-width: 220px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.sidebar-divider,
+.sidebar-meta {
+  transition: opacity 220ms ease, max-height 280ms cubic-bezier(0.22, 1, 0.36, 1), padding 260ms ease, margin 260ms ease;
+  max-height: 120px;
+  overflow: hidden;
+}
 
 @media (min-width: 961px) {
   body.nav-collapsed .app-layout { grid-template-columns: 78px minmax(0, 1fr); }
@@ -623,11 +647,23 @@ body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !importa
   body.nav-collapsed .sidebar-top-row { flex-direction: column; gap: 10px; }
   body.nav-collapsed .brand-text,
   body.nav-collapsed .nav-item span,
+  body.nav-collapsed #themeLabel,
+  body.nav-collapsed #langLabel {
+    opacity: 0;
+    max-width: 0;
+    pointer-events: none;
+  }
   body.nav-collapsed .sidebar-divider,
-  body.nav-collapsed .sidebar-meta,
-  body.nav-collapsed #themeLabel { display: none; }
-  body.nav-collapsed .nav-item { width: 46px; padding: 0; justify-content: center; }
-  body.nav-collapsed .sidebar-foot .lumi-btn { width: 46px; padding: 0; }
+  body.nav-collapsed .sidebar-meta {
+    opacity: 0;
+    max-height: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+    margin: 0;
+    pointer-events: none;
+  }
+  body.nav-collapsed .nav-item { width: 46px; padding: 0; justify-content: center; gap: 0; }
+  body.nav-collapsed .sidebar-foot .lumi-btn { width: 46px; padding: 0; gap: 0; }
 }
 
 /* Projector Mode (Full-screen QR + Live Results only) */
@@ -1130,12 +1166,52 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
   body.projector-mode .trial-live-grid { grid-template-columns: minmax(0, 1fr); }
   .app-layout { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
   .app-sidebar { position: static; border-radius: var(--r-l); padding: 12px 16px; gap: 0; }
-  .side-nav { display: none; flex-direction: column; gap: 6px; margin-top: 12px; }
-  .app-sidebar.is-open .side-nav { display: flex; }
+  .side-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-top: 0;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-8px);
+    pointer-events: none;
+    transition: max-height 340ms cubic-bezier(0.22, 1, 0.36, 1), opacity 240ms ease, transform 280ms cubic-bezier(0.22, 1, 0.36, 1), margin-top 280ms ease;
+  }
+  .app-sidebar.is-open .side-nav {
+    max-height: 360px;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    margin-top: 12px;
+  }
   .nav-item { width: 100%; min-height: 40px; padding: 8px 14px; font-size: 14px; }
   .sidebar-divider, .sidebar-meta { display: none; }
-  .sidebar-foot { display: none; margin-top: 10px; }
-  .app-sidebar.is-open .sidebar-foot { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; }
+  .sidebar-foot {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-top: 0;
+    max-height: 0;
+    opacity: 0;
+    overflow: hidden;
+    transform: translateY(-6px);
+    pointer-events: none;
+    transition: max-height 300ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease, transform 260ms cubic-bezier(0.22, 1, 0.36, 1), margin-top 260ms ease;
+  }
+  .app-sidebar.is-open .sidebar-foot {
+    max-height: 90px;
+    opacity: 1;
+    transform: translateY(0);
+    pointer-events: auto;
+    margin-top: 10px;
+  }
+  .app-sidebar.is-open .burger-btn svg line:nth-child(1) { transform: translateY(6px) rotate(45deg); }
+  .app-sidebar.is-open .burger-btn svg line:nth-child(2) { opacity: 0; transform: scaleX(0); }
+  .app-sidebar.is-open .burger-btn svg line:nth-child(3) { transform: translateY(-6px) rotate(-45deg); }
   .sidebar-foot .lumi-btn { width: auto; }
 }
 @media (max-width: 720px) {
@@ -1176,7 +1252,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         </div>
         <div class="brand-text">
           <h1>PhonoLab 2.0</h1>
-          <p>The Sound Code of English Words</p>
+          <p data-i18n="brandSub">The Sound Code of English Words</p>
         </div>
       </div>
       <button type="button" class="burger-btn" id="menuToggleBtn" aria-label="Toggle menu" aria-expanded="true">
@@ -1187,30 +1263,30 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
     <nav id="nav" class="side-nav" role="tablist" aria-label="PhonoLab modules">
       <button type="button" class="nav-item is-active" data-tab="studio" role="tab" aria-selected="true" aria-controls="tab-studio">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12s1.5-3 4-3 4 3 4 3-1.5 3-4 3-4-3-4-3z"/></svg>
-        <span>Word-to-Shape Studio</span>
+        <span data-i18n="navStudio">Word-to-Shape Studio</span>
       </button>
       <button type="button" class="nav-item" data-tab="arena" role="tab" aria-selected="false" aria-controls="tab-arena">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M8 7l-5 5 5 5"/><path d="M16 7l5 5-5 5"/><line x1="14" y1="4" x2="10" y2="20"/></svg>
-        <span>Comparison Arena</span>
+        <span data-i18n="navArena">Comparison Arena</span>
       </button>
       <button type="button" class="nav-item" data-tab="atlas" role="tab" aria-selected="false" aria-controls="tab-atlas">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>Phonestheme Atlas</span>
+        <span data-i18n="navAtlas">Phonestheme Atlas</span>
       </button>
       <button type="button" class="nav-item" data-tab="gen" role="tab" aria-selected="false" aria-controls="tab-gen">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v3m0 12v3M3 12h3m12 0h3m-3.6-6.4l-2.1 2.1M8.7 15.3l-2.1 2.1m0-11.8l2.1 2.1m6.6 6.6l2.1 2.1"/></svg>
-        <span>Name Generator</span>
+        <span data-i18n="navGen">Name Generator</span>
       </button>
       <button type="button" class="nav-item" data-tab="exp" role="tab" aria-selected="false" aria-controls="tab-exp">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M9 3h6"/><path d="M10 3v5l-5 9a2 2 0 0 0 1.7 3h10.6a2 2 0 0 0 1.7-3l-5-9V3"/></svg>
-        <span>Blind Experiment</span>
+        <span data-i18n="navExp">Blind Experiment</span>
       </button>
     </nav>
 
     <div class="sidebar-divider"></div>
 
     <div class="sidebar-meta">
-      <span class="sidebar-meta-title">Phonetic Lexicon</span>
+      <span class="sidebar-meta-title" data-i18n="lexTitle">Phonetic Lexicon</span>
       <span class="lumi-code sidebar-meta-val" id="dictSummaryBadge">10 phonesthemes · 260+ words</span>
     </div>
 
@@ -1218,6 +1294,10 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
       <button type="button" class="lumi-btn lumi-btn--small" id="themeBtn" title="Switch color theme">
         <span id="themeIcon" style="display:inline-flex;"></span>
         <span id="themeLabel">Dark theme</span>
+      </button>
+      <button type="button" class="lumi-btn lumi-btn--small" id="langBtn" title="Switch language">
+        <span id="langIcon" style="display:inline-flex;"><svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg></span>
+        <span id="langLabel">Русский</span>
       </button>
     </div>
   </aside>
@@ -1229,7 +1309,10 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lumi-headline-s" style="margin:0;">PhonoLab 2.0</div>
         <div class="lumi-body-s lab-subtitle" id="joinSessionBannerText">Live Experiment Session</div>
       </div>
-      <button type="button" class="lumi-btn lumi-btn--small" id="exitJoinBtn">Open full lab</button>
+      <div class="row">
+        <button type="button" class="lumi-btn lumi-btn--small" id="joinLangBtn">RU / EN</button>
+        <button type="button" class="lumi-btn lumi-btn--small" id="exitJoinBtn" data-i18n="openFullLab">Open full lab</button>
+      </div>
     </div>
 
     <main>
@@ -1238,8 +1321,8 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lab-shell">
           <div class="lab-header">
             <div class="lab-title-group">
-              <h2 class="lumi-headline-m">Word-to-Shape Studio</h2>
-              <p class="lumi-body-m lab-subtitle">Type any English word. PhonoLab reads its letters and sound clusters, then draws the shape the word "sounds like".</p>
+              <h2 class="lumi-headline-m" data-i18n="studioTitle">Word-to-Shape Studio</h2>
+              <p class="lumi-body-m lab-subtitle" data-i18n="studioSub">Type any English word. PhonoLab reads its letters and sound clusters, then draws the shape the word "sounds like".</p>
             </div>
           </div>
 
@@ -1255,15 +1338,15 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                 </div>
               </div>
               <div class="row-between">
-                <span class="lumi-body-s lab-subtitle">Sharp consonants create spikes; sonorants soften contours; vowels drive size and brightness.</span>
+                <span class="lumi-body-s lab-subtitle" data-i18n="studioHint">Sharp consonants create spikes; sonorants soften contours; vowels drive size and brightness.</span>
                 <div class="row">
                   <button type="button" class="lumi-btn lumi-btn--small" id="surpriseBtn" title="Load next word from the phonetic dictionary">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                    <span>Next word</span>
+                    <span data-i18n="nextWord">Next word</span>
                   </button>
                   <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="pngBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                    <span>Download PNG Card</span>
+                    <span data-i18n="dlPng">Download PNG Card</span>
                   </button>
                 </div>
               </div>
@@ -1276,7 +1359,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
               <div class="phonestheme-card" aria-live="polite">
                 <div class="phonestheme-top">
-                  <span class="lumi-body-s lab-subtitle">Phonesthemes found</span>
+                  <span class="lumi-body-s lab-subtitle" data-i18n="phFoundTitle">Phonesthemes found</span>
                   <span id="phBadge" class="lumi-code phonestheme-tag">none</span>
                 </div>
                 <div id="phFound" class="lumi-body-m phonestheme-desc"></div>
@@ -1287,12 +1370,12 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
           <div class="controls-deck">
             <div class="input-row">
               <div class="lumi-input-group">
-                <label class="lumi-input-label" for="wordIn">English or invented word</label>
-                <input type="text" id="wordIn" class="lumi-input" value="Kiki" maxlength="28" placeholder="Type a word, e.g. Bouba, Glitter, Thunder, Squish..." autocomplete="off" spellcheck="false">
+                <label class="lumi-input-label" for="wordIn" data-i18n="wordInLabel">English or invented word</label>
+                <input type="text" id="wordIn" class="lumi-input" value="Kiki" maxlength="28" data-i18n-ph="wordInPh" placeholder="Type a word, e.g. Bouba, Glitter, Thunder, Squish..." autocomplete="off" spellcheck="false">
               </div>
               <button type="button" class="lumi-btn" id="sayBtn" title="Optional: uses your browser's speech voice">
                 <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
-                <span>Say it</span>
+                <span data-i18n="sayIt">Say it</span>
               </button>
             </div>
 
@@ -1303,23 +1386,23 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lab-shell">
           <div class="lab-header">
             <div class="lab-title-group">
-              <h3 class="lumi-headline-s">Sound Passport &amp; Letter Analysis</h3>
-              <p class="lumi-body-s lab-subtitle">Hover over any letter or phonetic cluster to inspect its Sharp, Soft, Size, and Energy contributions.</p>
+              <h3 class="lumi-headline-s" data-i18n="passportTitle">Sound Passport &amp; Letter Analysis</h3>
+              <p class="lumi-body-s lab-subtitle" data-i18n="passportSub">Hover over any letter or phonetic cluster to inspect its Sharp, Soft, Size, and Energy contributions.</p>
             </div>
           </div>
 
           <div class="passport" id="passport"></div>
 
           <div class="legend">
-            <span style="--c:var(--phono-kiki)">Sharp (Kiki)</span>
-            <span style="--c:var(--phono-bouba)">Soft (Bouba)</span>
-            <span style="--c:var(--phono-energy)">High vowel (small, bright)</span>
-            <span style="--c:var(--phono-size)">Low vowel (big, deep)</span>
-            <span style="--c:var(--outline)">Neutral / silent</span>
+            <span style="--c:var(--phono-kiki)" data-i18n="legSharp">Sharp (Kiki)</span>
+            <span style="--c:var(--phono-bouba)" data-i18n="legSoft">Soft (Bouba)</span>
+            <span style="--c:var(--phono-energy)" data-i18n="legHigh">High vowel (small, bright)</span>
+            <span style="--c:var(--phono-size)" data-i18n="legLow">Low vowel (big, deep)</span>
+            <span style="--c:var(--outline)" data-i18n="legNeutral">Neutral / silent</span>
           </div>
 
           <div class="surface-box">
-            <span class="lumi-body-s" style="font-weight:600;">How the numbers work</span>
+            <span class="lumi-body-s" style="font-weight:600;" data-i18n="mathTitle">How the numbers work</span>
             <p class="lumi-body-s lab-subtitle" id="mathNote" style="margin:0;"></p>
           </div>
         </div>
@@ -1330,19 +1413,19 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lab-shell">
           <div class="lab-header">
             <div class="lab-title-group">
-              <h2 class="lumi-headline-m">Comparison Arena (VS Mode)</h2>
-              <p class="lumi-body-m lab-subtitle">Put two words side by side and see which one sounds sharper, heavier, or brighter.</p>
+              <h2 class="lumi-headline-m" data-i18n="arenaTitle">Comparison Arena (VS Mode)</h2>
+              <p class="lumi-body-m lab-subtitle" data-i18n="arenaSub">Put two words side by side and see which one sounds sharper, heavier, or brighter.</p>
             </div>
           </div>
 
           <div class="vs-inputs">
             <div class="lumi-input-group">
-              <label class="lumi-input-label" for="vsA">Word A</label>
+              <label class="lumi-input-label" for="vsA" data-i18n="wordA">Word A</label>
               <input type="text" id="vsA" class="lumi-input" value="Kiki" maxlength="28" spellcheck="false" autocomplete="off">
             </div>
             <span class="vs-badge">VS</span>
             <div class="lumi-input-group">
-              <label class="lumi-input-label" for="vsB">Word B</label>
+              <label class="lumi-input-label" for="vsB" data-i18n="wordB">Word B</label>
               <input type="text" id="vsB" class="lumi-input" value="Bouba" maxlength="28" spellcheck="false" autocomplete="off">
             </div>
           </div>
@@ -1376,11 +1459,11 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
         <div class="grid2e">
           <div class="lab-shell">
-            <h3 class="lumi-headline-s" style="margin:0;">Radar Chart</h3>
+            <h3 class="lumi-headline-s" style="margin:0;" data-i18n="radarTitle">Radar Chart</h3>
             <div class="radar-wrap"><canvas id="radarCanvas" aria-label="Radar comparison chart"></canvas></div>
           </div>
           <div class="lab-shell">
-            <h3 class="lumi-headline-s" style="margin:0;">Comparison in %</h3>
+            <h3 class="lumi-headline-s" style="margin:0;" data-i18n="compPctTitle">Comparison in %</h3>
             <div class="lumi-data-table-container" id="vsTable"></div>
             <div class="verdict-box lumi-body-m" id="vsVerdict"></div>
           </div>
@@ -1392,11 +1475,11 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lab-shell">
           <div class="lab-header">
             <div class="lab-title-group">
-              <h2 class="lumi-headline-m">Phonestheme Atlas</h2>
-              <p class="lumi-body-m lab-subtitle">The 10 English phonesthemes used in the PhonoLab algorithm (Firth, 1930; Bergen, 2004), expanded with 12 examples each. Click any word to open it in the Studio.</p>
+              <h2 class="lumi-headline-m" data-i18n="atlasTitle">Phonestheme Atlas</h2>
+              <p class="lumi-body-m lab-subtitle" data-i18n="atlasSub">The 10 English phonesthemes used in the PhonoLab algorithm (Firth, 1930; Bergen, 2004), expanded with 12 examples each. Click any word to open it in the Studio.</p>
             </div>
             <div style="min-width:240px;flex:0 1 280px;">
-              <input type="text" id="atlasFilter" class="lumi-input" placeholder="Filter phonesthemes or words..." autocomplete="off" spellcheck="false" style="min-height:40px;">
+              <input type="text" id="atlasFilter" class="lumi-input" data-i18n-ph="atlasPh" placeholder="Filter phonesthemes or words..." autocomplete="off" spellcheck="false" style="min-height:40px;">
             </div>
           </div>
           <div class="atlas-grid" id="atlasGrid"></div>
@@ -1405,11 +1488,11 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lab-shell">
           <div class="lab-header">
             <div class="lab-title-group">
-              <h2 class="lumi-headline-m">Phonetic Word Dictionary</h2>
+              <h2 class="lumi-headline-m" data-i18n="dictTitle">Phonetic Word Dictionary</h2>
               <p class="lumi-body-m lab-subtitle" id="dictLead">Browse curated English and sound-symbolic words across phonetic archetypes. Click any word to analyze its shape.</p>
             </div>
             <div style="min-width:240px;flex:0 1 280px;">
-              <input type="text" id="dictSearch" class="lumi-input" placeholder="Search dictionary words..." autocomplete="off" spellcheck="false" style="min-height:40px;">
+              <input type="text" id="dictSearch" class="lumi-input" data-i18n-ph="dictPh" placeholder="Search dictionary words..." autocomplete="off" spellcheck="false" style="min-height:40px;">
             </div>
           </div>
           <div class="presets-strip" id="dictCats" role="group" aria-label="Dictionary categories"></div>
@@ -1418,8 +1501,8 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
         <div class="lab-shell">
           <div class="lab-title-group">
-            <h2 class="lumi-headline-m">Mini-Corpus: 24 real brands and characters</h2>
-            <p class="lumi-body-m lab-subtitle">Group A has 12 soft, kind names. Group B has 12 sharp, tech or villain names. A name "matches" if Group A gets Sharpness below 50 and Group B gets Sharpness of 50 or more.</p>
+            <h2 class="lumi-headline-m" data-i18n="corpusTitle">Mini-Corpus: 24 real brands and characters</h2>
+            <p class="lumi-body-m lab-subtitle" data-i18n="corpusSub">Group A has 12 soft, kind names. Group B has 12 sharp, tech or villain names. A name "matches" if Group A gets Sharpness below 50 and Group B gets Sharpness of 50 or more.</p>
           </div>
           <div class="stat-grid" id="corpusStats"></div>
           <div class="chart-box" style="height:260px;"><canvas id="corpusChart" aria-label="Mini-Corpus sharpness bar chart"></canvas></div>
@@ -1431,15 +1514,15 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
       <section class="tab-panel" id="tab-gen" role="tabpanel">
         <div class="lab-shell">
           <div class="lab-title-group">
-            <h2 class="lumi-headline-m">Name Generator</h2>
-            <p class="lumi-body-m lab-subtitle">Drag the wavy sliders or click any numeric cell to type an exact value. PhonoLab builds names from English syllables and keeps the 6 closest matches.</p>
+            <h2 class="lumi-headline-m" data-i18n="genTitle">Name Generator</h2>
+            <p class="lumi-body-m lab-subtitle" data-i18n="genSub">Drag the wavy sliders or click any numeric cell to type an exact value. PhonoLab builds names from English syllables and keeps the 6 closest matches.</p>
           </div>
 
           <div class="grid2">
             <div class="surface-box" style="padding:20px;gap:14px;">
               <div class="lumi-slider-row">
                 <div class="lumi-slider-head">
-                  <label class="lumi-slider-label" for="gSNum">Sharpness (Bouba ↔ Kiki)</label>
+                  <label class="lumi-slider-label" for="gSNum" data-i18n="genSharp">Sharpness (Bouba ↔ Kiki)</label>
                   <input type="number" class="lumi-slider-input" id="gSNum" min="0" max="100" value="80" aria-label="Sharpness value">
                 </div>
                 <div class="wavy-slider" data-for="gS" data-num="gSNum" data-min="0" data-max="100" data-step="1">
@@ -1456,7 +1539,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
               <div class="lumi-slider-row">
                 <div class="lumi-slider-head">
-                  <label class="lumi-slider-label" for="gZNum">Size &amp; Weight (tiny ↔ huge)</label>
+                  <label class="lumi-slider-label" for="gZNum" data-i18n="genSize">Size &amp; Weight (tiny ↔ huge)</label>
                   <input type="number" class="lumi-slider-input" id="gZNum" min="0" max="100" value="30" aria-label="Size and Weight value">
                 </div>
                 <div class="wavy-slider" data-for="gZ" data-num="gZNum" data-min="0" data-max="100" data-step="1">
@@ -1473,7 +1556,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
               <div class="lumi-slider-row">
                 <div class="lumi-slider-head">
-                  <label class="lumi-slider-label" for="gENum">Energy &amp; Brightness (calm ↔ bright)</label>
+                  <label class="lumi-slider-label" for="gENum" data-i18n="genEnergy">Energy &amp; Brightness (calm ↔ bright)</label>
                   <input type="number" class="lumi-slider-input" id="gENum" min="0" max="100" value="75" aria-label="Energy and Brightness value">
                 </div>
                 <div class="wavy-slider" data-for="gE" data-num="gENum" data-min="0" data-max="100" data-step="1">
@@ -1490,7 +1573,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
               <div class="lumi-slider-row">
                 <div class="lumi-slider-head">
-                  <label class="lumi-slider-label" for="gNNum">Syllables</label>
+                  <label class="lumi-slider-label" for="gNNum" data-i18n="genSyl">Syllables</label>
                   <input type="number" class="lumi-slider-input" id="gNNum" min="1" max="3" value="2" aria-label="Syllables value">
                 </div>
                 <div class="wavy-slider" data-for="gN" data-num="gNNum" data-min="1" data-max="3" data-step="1">
@@ -1506,28 +1589,28 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               </div>
 
               <div class="lumi-input-group">
-                <label class="lumi-input-label" for="gP">Phonestheme</label>
+                <label class="lumi-input-label" for="gP" data-i18n="genPh">Phonestheme</label>
                 <select id="gP" class="lumi-select"></select>
               </div>
 
               <div class="row" style="margin-top:4px;">
                 <button type="button" class="lumi-btn lumi-btn--accent" id="genBtn">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.9 4.7L19 9.5l-4.2 3.1 1.4 5L12 15l-4.2 2.6 1.4-5L5 9.5l5.1-1.8z"/></svg>
-                  <span>Generate names</span>
+                  <span data-i18n="genBtn">Generate names</span>
                 </button>
                 <button type="button" class="lumi-btn" id="moreBtn">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
-                  <span>Show other names</span>
+                  <span data-i18n="moreBtn">Show other names</span>
                 </button>
               </div>
 
-              <p class="lumi-body-s lab-subtitle" style="margin:0;">The generator is deterministic: identical slider settings always reproduce the exact same candidate names.</p>
+              <p class="lumi-body-s lab-subtitle" style="margin:0;" data-i18n="genDetNote">The generator is deterministic: identical slider settings always reproduce the exact same candidate names.</p>
             </div>
 
             <div style="display:flex;flex-direction:column;gap:12px;">
-              <h3 class="lumi-headline-s" style="margin:0;">Your names</h3>
+              <h3 class="lumi-headline-s" style="margin:0;" data-i18n="yourNames">Your names</h3>
               <div class="names-grid" id="names"></div>
-              <p class="lumi-body-s lab-subtitle" style="margin:0;">Click any generated name to inspect it in the Studio.</p>
+              <p class="lumi-body-s lab-subtitle" style="margin:0;" data-i18n="genClickHint">Click any generated name to inspect it in the Studio.</p>
             </div>
           </div>
         </div>
@@ -1538,8 +1621,8 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <div class="lab-shell">
           <div class="lab-header exp-main-header">
             <div class="lab-title-group">
-              <h2 class="lumi-headline-m">Blind Experiment &amp; Live Stats</h2>
-              <p class="lumi-body-m lab-subtitle">12 quick trials. Answer on instinct. Every tap updates live results immediately.</p>
+              <h2 class="lumi-headline-m" data-i18n="expTitle">Blind Experiment &amp; Live Stats</h2>
+              <p class="lumi-body-m lab-subtitle" data-i18n="expSub">12 quick trials. Answer on instinct. Every tap updates live results immediately.</p>
             </div>
             <div class="row exp-header-controls">
               <span class="live-pill" id="liveStatusPill"><span class="live-dot"></span><span id="liveStatusText">Connecting...</span></span>
@@ -1549,15 +1632,15 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
           <!-- Projector Mode Top Bar -->
           <div class="projector-bar" id="projectorBar">
             <div class="row">
-              <span class="lumi-headline-s" style="margin:0;">PhonoLab 2.0 · Live Experiment</span>
+              <span class="lumi-headline-s" style="margin:0;" data-i18n="projTitle">PhonoLab 2.0 · Live Experiment</span>
               <span class="live-pill is-online" id="projLivePill"><span class="live-dot"></span><span id="projStatusText">Room: defense-2026</span></span>
             </div>
             <div class="row">
               <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="projResetBtn">
                 <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                <span>Reset Server Room</span>
+                <span data-i18n="resetRoom">Reset Server Room</span>
               </button>
-              <button type="button" class="lumi-btn lumi-btn--small" id="exitProjectorBtn">Exit Projector (Esc)</button>
+              <button type="button" class="lumi-btn lumi-btn--small" id="exitProjectorBtn" data-i18n="exitProj">Exit Projector (Esc)</button>
             </div>
           </div>
 
@@ -1569,33 +1652,33 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
             <div style="display:flex;flex-direction:column;gap:10px;min-width:0;">
               <div class="row-between">
                 <div>
-                  <h3 class="lumi-headline-s" style="margin:0;">Admin Live Room</h3>
-                  <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;">Create or switch room, open Projector View, or reset server results.</p>
+                  <h3 class="lumi-headline-s" style="margin:0;" data-i18n="adminRoomTitle">Admin Live Room</h3>
+                  <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;" data-i18n="adminRoomSub">Create or switch room, open Projector View, or reset server results.</p>
                 </div>
                 <div class="row">
                   <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="projectorModeBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                    <span>Projector Mode</span>
+                    <span data-i18n="projModeBtn">Projector Mode</span>
                   </button>
-                  <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn">Full-screen QR</button>
-                  <button type="button" class="lumi-btn lumi-btn--small" id="lockAdminBtn">Lock Admin</button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn" data-i18n="fullQr">Full-screen QR</button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="lockAdminBtn" data-i18n="lockAdmin">Lock Admin</button>
                 </div>
               </div>
               <div class="row">
                 <div class="lumi-input-group" style="max-width:210px;">
-                  <label class="lumi-input-label" for="sessionInput">Room ID</label>
+                  <label class="lumi-input-label" for="sessionInput" data-i18n="roomIdLabel">Room ID</label>
                   <input type="text" id="sessionInput" class="lumi-input" value="defense-2026" maxlength="32" style="min-height:38px;" spellcheck="false">
                 </div>
                 <div style="display:flex;gap:8px;align-items:flex-end;padding-top:20px;flex-wrap:wrap;">
-                  <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="applySessionBtn">Publish room</button>
-                  <button type="button" class="lumi-btn lumi-btn--small" id="newRoomBtn">New room</button>
+                  <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="applySessionBtn" data-i18n="pubRoom">Publish room</button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="newRoomBtn" data-i18n="newRoom">New room</button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="copyJoinBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
                     <span id="copyJoinLabel">Copy link</span>
                   </button>
                   <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="resetServerBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
-                    <span>Reset Server Room</span>
+                    <span data-i18n="resetRoom">Reset Server Room</span>
                   </button>
                 </div>
               </div>
@@ -1611,8 +1694,8 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
             <!-- Dedicated Projector QR Card -->
             <aside class="projector-qr-card" id="projectorQrCard">
               <div>
-                <h3 class="lumi-headline-s" style="margin:0;">Scan to Join</h3>
-                <p class="lumi-body-s lab-subtitle" style="margin:4px 0 0;">Take the 12-question test on your phone</p>
+                <h3 class="lumi-headline-s" style="margin:0;" data-i18n="scanToJoin">Scan to Join</h3>
+                <p class="lumi-body-s lab-subtitle" style="margin:4px 0 0;" data-i18n="scanSub">Take the 12-question test on your phone</p>
               </div>
               <div class="qr-proj-frame"><canvas id="qrProjCanvas"></canvas></div>
               <div class="lumi-code" id="qrProjRoom" style="font-size:13px;">Room: defense-2026</div>
@@ -1621,7 +1704,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
             <div class="exp-results-col">
               <div class="row-between">
-                <h3 class="lumi-headline-s" style="margin:0;">Live Results</h3>
+                <h3 class="lumi-headline-s" style="margin:0;" data-i18n="liveResults">Live Results</h3>
                 <span class="lumi-code lab-subtitle" id="resultsSourceLabel" style="font-size:12px;">Local browser</span>
               </div>
               <div class="stat-grid" id="expStats"></div>
@@ -1632,18 +1715,18 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               </div>
 
               <div>
-                <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Live progress per test word (updates from answer #1)</p>
+                <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;" data-i18n="liveWordsSub">Live progress per test word (updates from answer #1)</p>
                 <div class="trial-live-grid" id="liveTrialBars"></div>
               </div>
 
               <div class="exp-charts-pair">
                 <div>
-                  <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Accuracy by English level (%)</p>
+                  <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;" data-i18n="accChartTitle">Accuracy by English level (%)</p>
                   <div class="chart-box" style="height:200px;"><canvas id="accChart"></canvas></div>
                 </div>
 
                 <div>
-                  <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;">Average reaction time by English level (ms)</p>
+                  <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;" data-i18n="rtChartTitle">Average reaction time by English level (ms)</p>
                   <div class="chart-box" style="height:180px;"><canvas id="rtChart"></canvas></div>
                 </div>
               </div>
@@ -1651,20 +1734,20 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <div class="row exp-actions-row">
                 <button type="button" class="lumi-btn lumi-btn--small" id="csvBtn">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-                  <span>Export CSV</span>
+                  <span data-i18n="exportCsv">Export CSV</span>
                 </button>
                 <button type="button" class="lumi-btn lumi-btn--small" id="clearBtn">
-                  <span>Clear Local Cache</span>
+                  <span data-i18n="clearCache">Clear Local Cache</span>
                 </button>
               </div>
-              <p class="lumi-body-s lab-subtitle exp-csv-note" style="margin:0;">CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.</p>
+              <p class="lumi-body-s lab-subtitle exp-csv-note" style="margin:0;" data-i18n="csvNote">CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.</p>
             </div>
           </div>
         </div>
       </section>
     </main>
 
-    <footer class="app-footer">
+    <footer class="app-footer" data-i18n="footerText">
       PhonoLab 2.0 · Research project by Kirill Filonov · Ukhta Technical Lyceum named after G.V. Rassokhin · Ukhta, 2026
     </footer>
   </div>
@@ -1674,17 +1757,17 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 <div class="modal-backdrop" id="adminModal" hidden>
   <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="adminModalTitle">
     <div class="row-between">
-      <h3 class="lumi-headline-s" id="adminModalTitle" style="margin:0;">Presenter / Admin Access</h3>
-      <button type="button" class="lumi-btn lumi-btn--small" id="adminCloseBtn">Close</button>
+      <h3 class="lumi-headline-s" id="adminModalTitle" style="margin:0;" data-i18n="adminModalTitle">Presenter / Admin Access</h3>
+      <button type="button" class="lumi-btn lumi-btn--small" id="adminCloseBtn" data-i18n="closeBtn">Close</button>
     </div>
-    <p class="lumi-body-s lab-subtitle" style="margin:0;">Enter your Admin PIN to create rooms, project the QR code, or reset live server results.</p>
+    <p class="lumi-body-s lab-subtitle" style="margin:0;" data-i18n="adminModalSub">Enter your Admin PIN to create rooms, project the QR code, or reset live server results.</p>
     <div class="lumi-input-group">
-      <label class="lumi-input-label" for="adminPinInput">Admin PIN</label>
-      <input type="password" inputmode="numeric" id="adminPinInput" class="lumi-input" maxlength="20" placeholder="Enter PIN..." autocomplete="off">
+      <label class="lumi-input-label" for="adminPinInput" data-i18n="adminPinLabel">Admin PIN</label>
+      <input type="password" inputmode="numeric" id="adminPinInput" class="lumi-input" maxlength="20" data-i18n-ph="adminPinPh" placeholder="Enter PIN..." autocomplete="off">
     </div>
     <p class="lumi-body-s" id="adminPinError" style="margin:0;color:var(--error);" hidden></p>
     <div class="row" style="justify-content:flex-end;">
-      <button type="button" class="lumi-btn lumi-btn--accent" id="adminSubmitBtn">Unlock</button>
+      <button type="button" class="lumi-btn lumi-btn--accent" id="adminSubmitBtn" data-i18n="unlockBtn">Unlock</button>
     </div>
   </div>
 </div>
@@ -1692,11 +1775,11 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 <!-- Big Projector QR Modal -->
 <div class="modal-backdrop" id="qrModal" hidden>
   <div class="modal-card modal-card--qr" role="dialog" aria-modal="true" aria-labelledby="qrModalTitle">
-    <h3 class="lumi-headline-m" id="qrModalTitle" style="margin:0;">Scan to Join Experiment</h3>
+    <h3 class="lumi-headline-m" id="qrModalTitle" style="margin:0;" data-i18n="qrModalTitle">Scan to Join Experiment</h3>
     <p class="lumi-body-s lab-subtitle" id="qrModalRoomLabel" style="margin:0;"></p>
     <div class="qr-big-frame"><canvas id="qrBigCanvas"></canvas></div>
     <p class="lumi-code lab-subtitle" id="qrModalUrl" style="margin:0;word-break:break-all;font-size:12px;"></p>
-    <button type="button" class="lumi-btn" id="qrModalCloseBtn">Close</button>
+    <button type="button" class="lumi-btn" id="qrModalCloseBtn" data-i18n="closeBtn">Close</button>
   </div>
 </div>
 
@@ -2138,6 +2221,373 @@ var QRCode = (function () {
     del: function (k) { try { localStorage.removeItem(k); } catch (e) {} }
   };
 
+  /* ---------- Full Site Localization (EN / RU) ---------- */
+  var I18N = {
+    en: {
+      brandSub: "The Sound Code of English Words",
+      navStudio: "Word-to-Shape Studio",
+      navArena: "Comparison Arena",
+      navAtlas: "Phonestheme Atlas",
+      navGen: "Name Generator",
+      navExp: "Blind Experiment",
+      lexTitle: "Phonetic Lexicon",
+      openFullLab: "Open full lab",
+      lightTheme: "Light theme",
+      darkTheme: "Dark theme",
+      langBtnLabel: "Русский",
+      studioTitle: "Word-to-Shape Studio",
+      studioSub: 'Type any English word. PhonoLab reads its letters and sound clusters, then draws the shape the word "sounds like".',
+      studioHint: "Sharp consonants create spikes; sonorants soften contours; vowels drive size and brightness.",
+      nextWord: "Next word",
+      dlPng: "Download PNG Card",
+      phFoundTitle: "Phonesthemes found",
+      wordInLabel: "English or invented word",
+      wordInPh: "Type a word, e.g. Bouba, Glitter, Thunder, Squish...",
+      sayIt: "Say it",
+      passportTitle: "Sound Passport & Letter Analysis",
+      passportSub: "Hover over any letter or phonetic cluster to inspect its Sharp, Soft, Size, and Energy contributions.",
+      legSharp: "Sharp (Kiki)",
+      legSoft: "Soft (Bouba)",
+      legHigh: "High vowel (small, bright)",
+      legLow: "Low vowel (big, deep)",
+      legNeutral: "Neutral / silent",
+      mathTitle: "How the numbers work",
+      arenaTitle: "Comparison Arena (VS Mode)",
+      arenaSub: "Put two words side by side and see which one sounds sharper, heavier, or brighter.",
+      wordA: "Word A",
+      wordB: "Word B",
+      radarTitle: "Radar Chart",
+      compPctTitle: "Comparison in %",
+      atlasTitle: "Phonestheme Atlas",
+      atlasSub: "The 10 English phonesthemes used in the PhonoLab algorithm (Firth, 1930; Bergen, 2004), expanded with 12 examples each. Click any word to open it in the Studio.",
+      atlasPh: "Filter phonesthemes or words...",
+      dictTitle: "Phonetic Word Dictionary",
+      dictPh: "Search dictionary words...",
+      corpusTitle: "Mini-Corpus: 24 real brands and characters",
+      corpusSub: 'Group A has 12 soft, kind names. Group B has 12 sharp, tech or villain names. A name "matches" if Group A gets Sharpness below 50 and Group B gets Sharpness of 50 or more.',
+      genTitle: "Name Generator",
+      genSub: "Drag the wavy sliders or click any numeric cell to type an exact value. PhonoLab builds names from English syllables and keeps the 6 closest matches.",
+      genSharp: "Sharpness (Bouba ↔ Kiki)",
+      genSize: "Size & Weight (tiny ↔ huge)",
+      genEnergy: "Energy & Brightness (calm ↔ bright)",
+      genSyl: "Syllables",
+      genPh: "Phonestheme",
+      genBtn: "Generate names",
+      moreBtn: "Show other names",
+      genDetNote: "The generator is deterministic: identical slider settings always reproduce the exact same candidate names.",
+      yourNames: "Your names",
+      genClickHint: "Click any generated name to inspect it in the Studio.",
+      expTitle: "Blind Experiment & Live Stats",
+      expSub: "12 quick trials. Answer on instinct. Every tap updates live results immediately.",
+      projTitle: "PhonoLab 2.0 · Live Experiment",
+      resetRoom: "Reset Server Room",
+      exitProj: "Exit Projector (Esc)",
+      adminRoomTitle: "Admin Live Room",
+      adminRoomSub: "Create or switch room, open Projector View, or reset server results.",
+      projModeBtn: "Projector Mode",
+      fullQr: "Full-screen QR",
+      lockAdmin: "Lock Admin",
+      roomIdLabel: "Room ID",
+      pubRoom: "Publish room",
+      newRoom: "New room",
+      copyLink: "Copy link",
+      copied: "Copied",
+      scanToJoin: "Scan to Join",
+      scanSub: "Take the 12-question test on your phone",
+      liveResults: "Live Results",
+      liveWordsSub: "Live progress per test word (updates from answer #1)",
+      accChartTitle: "Accuracy by English level (%)",
+      rtChartTitle: "Average reaction time by English level (ms)",
+      exportCsv: "Export CSV",
+      clearCache: "Clear Local Cache",
+      csvNote: 'CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.',
+      footerText: "PhonoLab 2.0 · Research project by Kirill Filonov · Ukhta Technical Lyceum named after G.V. Rassokhin · Ukhta, 2026",
+      adminModalTitle: "Presenter / Admin Access",
+      adminModalSub: "Enter your Admin PIN to create rooms, project the QR code, or reset live server results.",
+      adminPinLabel: "Admin PIN",
+      adminPinPh: "Enter PIN...",
+      unlockBtn: "Unlock",
+      closeBtn: "Close",
+      qrModalTitle: "Scan to Join Experiment",
+      profilePrefix: "Profile: ",
+      noLetters: "No letters yet.",
+      noCluster: "no cluster",
+      noClusterDesc: "No match from our 10 Table 1 phonesthemes — general sound balance applies.",
+      noSpeech: "Your browser has no built-in speech voice. PhonoLab works fine without sound.",
+      noPh: "No phonestheme",
+      fitLabel: "Fit",
+      noGenFit: "No names fit these settings. Try adjusting sliders.",
+      roomPrefix: "Room: ",
+      liveBannerPrefix: "Live Experiment · Room: ",
+      connecting: "Connecting...",
+      localMode: "Local mode",
+      serverLive: "Server live",
+      localBrowser: "Local browser",
+      liveSynced: "Live synced",
+      liveUnavail: "Live unavailable · using local",
+      wrongPin: "Wrong PIN.",
+      serverUnreach: "Server unreachable. Check Internet connection.",
+      noCacheAlert: "There is no local browser cache to clear.",
+      clearCacheConfirm: "Clear locally cached results from this browser? (Live server data is not affected.)",
+      noDataCsv: "No data yet. Run the experiment first.",
+      beforeStart: "Before we start",
+      introSub: "12 quick questions (~30 sec). Answer fast on first feeling!",
+      ageGroup: "Age group",
+      engLevel: "English level",
+      startExp: "Start the experiment",
+      participantsInRoom: "Participants in room:",
+      roundWord: "Round",
+      ofWord: "of",
+      shapeA: "Shape A",
+      shapeB: "Shape B",
+      thanksComplete: "Thank you! Experiment complete",
+      syncedNote: "All 12 answers synced live to room ",
+      savedLocalNote: "Saved locally as ",
+      savedMemNote: "Saved in session memory.",
+      watchDefenseNote: "Your answers are already on the presentation screen. Watch the live defense results or explore PhonoLab!",
+      alreadyDoneTitle: "Thank you! You have already completed this test",
+      alreadyDoneSub: "Each participant can take the experiment once per room. Watch the live results on the presentation screen or explore the PhonoLab tools!",
+      takeAgain: "Take again / Next",
+      exploreSite: "Explore PhonoLab",
+      statParticipants: "Participants",
+      statAvgRt: "Avg RT",
+      waitFirst: "Waiting for the first answer...",
+      latestLabel: "Latest: ",
+      matchWord: "Match",
+      oppositeWord: "Opposite",
+      answerWord: "answer",
+      answersWord: "answers",
+      noData: "no data",
+      rtSeries: "Reaction time",
+      phonesthemeSeries: "Phonestheme",
+      metricSharp: "Sharpness (Kiki)",
+      metricSoft: "Softness (Bouba)",
+      metricSize: "Size & Weight",
+      metricEnergy: "Energy & Brightness",
+      typeSharp: "sharp",
+      typeSoft: "soft",
+      typeHigh: "high",
+      typeLow: "low",
+      typeNeutral: "neutral",
+      typeSilent: "silent"
+    },
+    ru: {
+      brandSub: "Звуковой код английских слов",
+      navStudio: "Студия «Слово → Форма»",
+      navArena: "Арена сравнений",
+      navAtlas: "Атлас фонем и слов",
+      navGen: "Генератор имён",
+      navExp: "Слепой эксперимент",
+      lexTitle: "Фонетический словарь",
+      openFullLab: "Открыть весь сайт",
+      lightTheme: "Светлая тема",
+      darkTheme: "Тёмная тема",
+      langBtnLabel: "English",
+      studioTitle: "Студия «Слово → Форма»",
+      studioSub: "Введите любое английское слово. PhonoLab анализирует его буквы и звуковые кластеры, а затем рисует форму, на которую слово «звучит».",
+      studioHint: "Резкие согласные создают шипы; сонорные смягчают контур; гласные управляют размером и яркостью.",
+      nextWord: "Следующее слово",
+      dlPng: "Скачать PNG-карточку",
+      phFoundTitle: "Найденные фонестемы",
+      wordInLabel: "Английское или выдуманное слово",
+      wordInPh: "Введите слово, например: Bouba, Glitter, Thunder, Squish...",
+      sayIt: "Озвучить",
+      passportTitle: "Звуковой паспорт и разбор букв",
+      passportSub: "Наведите на любую букву или кластер, чтобы увидеть её вклад в Резкость, Мягкость, Размер и Энергию.",
+      legSharp: "Резкий (Kiki)",
+      legSoft: "Мягкий (Bouba)",
+      legHigh: "Высокий гласный (малый, яркий)",
+      legLow: "Низкий гласный (крупный, глубокий)",
+      legNeutral: "Нейтральный / немой",
+      mathTitle: "Как считаются числа",
+      arenaTitle: "Арена сравнений (VS)",
+      arenaSub: "Сравните два слова и узнайте, какое звучит резче, тяжелее или ярче.",
+      wordA: "Слово А",
+      wordB: "Слово Б",
+      radarTitle: "Лепестковая диаграмма",
+      compPctTitle: "Сравнение в %",
+      atlasTitle: "Атлас фонестем",
+      atlasSub: "10 английских фонестем из алгоритма PhonoLab (Firth, 1930; Bergen, 2004), по 12 примеров для каждой. Нажмите на любое слово, чтобы открыть его в Студии.",
+      atlasPh: "Фильтр по фонестемам или словам...",
+      dictTitle: "Фонетический словарь",
+      dictPh: "Поиск слов в словаре...",
+      corpusTitle: "Мини-корпус: 24 реальных бренда и персонажа",
+      corpusSub: "Группа A — 12 мягких, добрых имён. Группа B — 12 резких, технологичных или злодейских имён. Совпадение засчитывается, если у группы A резкость ниже 50, а у группы B — от 50 и выше.",
+      genTitle: "Генератор имён",
+      genSub: "Двигайте волнистые ползунки или введите точное число в ячейку. PhonoLab собирает имена из английских слогов и выбирает 6 лучших совпадений.",
+      genSharp: "Резкость (Bouba ↔ Kiki)",
+      genSize: "Размер и вес (кроха ↔ гигант)",
+      genEnergy: "Энергия и яркость (спокойный ↔ яркий)",
+      genSyl: "Слоги",
+      genPh: "Фонестема",
+      genBtn: "Сгенерировать имена",
+      moreBtn: "Показать другие имена",
+      genDetNote: "Генератор детерминирован: одинаковые настройки ползунков всегда дают одни и те же имена.",
+      yourNames: "Ваши имена",
+      genClickHint: "Нажмите на любое имя, чтобы открыть его в Студии.",
+      expTitle: "Слепой эксперимент и онлайн-статистика",
+      expSub: "12 быстрых вопросов. Отвечайте по первому впечатлению — каждый ответ сразу обновляет графики.",
+      projTitle: "PhonoLab 2.0 · Живой эксперимент",
+      resetRoom: "Сбросить комнату",
+      exitProj: "Выйти с проектора (Esc)",
+      adminRoomTitle: "Управление комнатой (Админ)",
+      adminRoomSub: "Создавайте и переключайте комнаты, включайте режим проектора или сбрасывайте результаты на сервере.",
+      projModeBtn: "Режим проектора",
+      fullQr: "QR на весь экран",
+      lockAdmin: "Закрыть админку",
+      roomIdLabel: "ID комнаты",
+      pubRoom: "Опубликовать",
+      newRoom: "Новая комната",
+      copyLink: "Копировать ссылку",
+      copied: "Скопировано",
+      scanToJoin: "Сканируйте для участия",
+      scanSub: "Пройдите тест из 12 вопросов на телефоне",
+      liveResults: "Живые результаты",
+      liveWordsSub: "Прогресс по каждому тестовому слову (с 1-го ответа)",
+      accChartTitle: "Точность по уровню английского (%)",
+      rtChartTitle: "Среднее время реакции по уровню (мс)",
+      exportCsv: "Скачать CSV",
+      clearCache: "Очистить кэш браузера",
+      csvNote: "CSV сохраняется в UTF-8 с BOM и разделителем «;» для корректного открытия в Excel.",
+      footerText: "PhonoLab 2.0 · Исследовательский проект Кирилла Филонова · Ухтинский технический лицей им. Г.В. Рассохина · Ухта, 2026",
+      adminModalTitle: "Доступ ведущего / админа",
+      adminModalSub: "Введите PIN-код администратора для управления комнатами, проектором и сброса результатов.",
+      adminPinLabel: "PIN администратора",
+      adminPinPh: "Введите PIN...",
+      unlockBtn: "Войти",
+      closeBtn: "Закрыть",
+      qrModalTitle: "Сканируйте для участия в эксперименте",
+      profilePrefix: "Профиль: ",
+      noLetters: "Пока нет букв.",
+      noCluster: "нет кластера",
+      noClusterDesc: "Совпадений с 10 фонестемами Таблицы 1 нет — действует общий звуковой баланс.",
+      noSpeech: "В вашем браузере нет встроенного синтеза речи. PhonoLab работает и без звука.",
+      noPh: "Без фонестемы",
+      fitLabel: "Совп.",
+      noGenFit: "Под такие параметры имена не найдены. Попробуйте изменить ползунки.",
+      roomPrefix: "Комната: ",
+      liveBannerPrefix: "Живой эксперимент · Комната: ",
+      connecting: "Подключение...",
+      localMode: "Локальный режим",
+      serverLive: "Сервер онлайн",
+      localBrowser: "Локальный браузер",
+      liveSynced: "Онлайн-синхронизация",
+      liveUnavail: "Сервер недоступен · локально",
+      wrongPin: "Неверный PIN-код.",
+      serverUnreach: "Нет связи с сервером. Проверьте интернет.",
+      noCacheAlert: "Локальный кэш браузера уже пуст.",
+      clearCacheConfirm: "Очистить локальный кэш в этом браузере? (Данные на сервере не будут затронуты.)",
+      noDataCsv: "Пока нет данных. Сначала пройдите эксперимент.",
+      beforeStart: "Перед началом",
+      introSub: "12 быстрых вопросов (~30 сек). Отвечайте по первому ощущению!",
+      ageGroup: "Возрастная группа",
+      engLevel: "Уровень английского",
+      startExp: "Начать эксперимент",
+      participantsInRoom: "Участников в комнате:",
+      roundWord: "Раунд",
+      ofWord: "из",
+      shapeA: "Фигура А",
+      shapeB: "Фигура Б",
+      thanksComplete: "Спасибо! Эксперимент завершён",
+      syncedNote: "Все 12 ответов отправлены в комнату ",
+      savedLocalNote: "Сохранено локально: ",
+      savedMemNote: "Сохранено в памяти сессии.",
+      watchDefenseNote: "Ваши ответы уже на экране презентации. Следите за результатами защиты или исследуйте сайт!",
+      alreadyDoneTitle: "Спасибо! Вы уже прошли этот тест",
+      alreadyDoneSub: "Каждый участник может пройти эксперимент один раз в комнате. Смотрите результаты на экране защиты или исследуйте PhonoLab!",
+      takeAgain: "Пройти ещё раз",
+      exploreSite: "Исследовать сайт",
+      statParticipants: "Участники",
+      statAvgRt: "Ср. время",
+      waitFirst: "Ожидание первого ответа...",
+      latestLabel: "Последний: ",
+      matchWord: "Совпадение",
+      oppositeWord: "Наоборот",
+      answerWord: "ответ",
+      answersWord: "ответов",
+      noData: "нет данных",
+      rtSeries: "Время реакции",
+      phonesthemeSeries: "Фонестема",
+      metricSharp: "Резкость (Kiki)",
+      metricSoft: "Мягкость (Bouba)",
+      metricSize: "Размер и вес",
+      metricEnergy: "Энергия и яркость",
+      typeSharp: "резк.",
+      typeSoft: "мягк.",
+      typeHigh: "выс.",
+      typeLow: "низк.",
+      typeNeutral: "нейтр.",
+      typeSilent: "немая"
+    }
+  };
+  var lang = store.get("phonolab_lang") === "ru" ? "ru" : "en";
+  function t(key) { return (I18N[lang] && I18N[lang][key] !== undefined) ? I18N[lang][key] : (I18N.en[key] || key); }
+  function applyI18nDOM() {
+    document.documentElement.lang = lang;
+    document.querySelectorAll("[data-i18n]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n");
+      if (I18N[lang][k] !== undefined) el.textContent = I18N[lang][k];
+    });
+    document.querySelectorAll("[data-i18n-ph]").forEach(function (el) {
+      var k = el.getAttribute("data-i18n-ph");
+      if (I18N[lang][k] !== undefined) el.placeholder = I18N[lang][k];
+    });
+    if ($("themeLabel")) $("themeLabel").textContent = isDark() ? t("lightTheme") : t("darkTheme");
+    if ($("langLabel")) $("langLabel").textContent = t("langBtnLabel");
+    if ($("joinLangBtn")) $("joinLangBtn").textContent = lang === "ru" ? "EN" : "RU";
+    if ($("joinSessionBannerText")) $("joinSessionBannerText").textContent = t("liveBannerPrefix") + activeRoom;
+  }
+
+  var PH_MEANING_RU = {
+    "str": "натяжение, длинная линия",
+    "gl": "свет, сияние, блеск",
+    "sl": "скользкое, влажное, медленное",
+    "sn": "нос, резкие звуки",
+    "fl": "быстрое, лёгкое движение",
+    "cr": "треск, излом, сгибание",
+    "sp": "разбрызгивание, вращение",
+    "sw": "широкий взмах, качание",
+    "gr": "тяжёлое, грубое, ворчание",
+    "ump": "тяжёлое, округлое, неуклюжее"
+  };
+  var ARCH_RU = {
+    "Neutral profile": "Нейтральный профиль",
+    "Radiant Kiki": "Сияющий Kiki",
+    "Fluid Bouba": "Плавный Bouba",
+    "Heavy Bouba": "Тяжёлый Bouba",
+    "Sharp Kiki": "Резкий Kiki",
+    "Soft Bouba": "Мягкий Bouba",
+    "Balanced profile": "Сбалансированный профиль"
+  };
+  var DICT_CAT_RU = {
+    "All": "Все",
+    "Classic": "Классика",
+    "Sharp · Kiki": "Резкие · Kiki",
+    "Soft · Bouba": "Мягкие · Bouba",
+    "Tiny & Bright": "Мелкие и яркие",
+    "Huge & Deep": "Крупные и глубокие",
+    "Motion & Sound": "Движение и звук",
+    "Brands & Fiction": "Бренды и герои"
+  };
+  var AGE_RU = {
+    "Under 12": "До 12",
+    "12–14": "12–14",
+    "15–17": "15–17",
+    "18–25": "18–25",
+    "26+": "26+"
+  };
+  function localArch(a) { return lang === "ru" ? (ARCH_RU[a] || a) : a; }
+  function localPhMeaning(p) { return lang === "ru" ? (PH_MEANING_RU[p.id] || p.meaning) : p.meaning; }
+  function localVerdict(r) {
+    if (lang !== "ru") return r.verdict;
+    if (!r.word) return "Введите слово, чтобы увидеть его звуковой профиль.";
+    var shape = r.sharpness >= 60 ? "слово типа Kiki: резкое и колючее" :
+      r.sharpness <= 40 ? "слово типа Bouba: мягкое и округлое" : "сбалансированное слово: между Kiki и Bouba";
+    var size = r.size >= 62 ? "большим и тяжёлым" : r.size <= 38 ? "маленьким и лёгким" : "средним по размеру";
+    var en = r.energy >= 62 ? "ярким и энергичным" : r.energy <= 38 ? "тёмным и спокойным" : "спокойным, но чётким";
+    return "Это " + shape + ". Оно ощущается " + size + ", " + en + ".";
+  }
+
   /* ---------- Theme handling ---------- */
   function isDark() { return document.documentElement.getAttribute("data-theme") === "dark"; }
   function applyTheme(dark, persist) {
@@ -2145,7 +2595,7 @@ var QRCode = (function () {
     document.documentElement.setAttribute("data-theme", mode);
     document.body.classList.toggle("dark-mode", dark);
     $("themeIcon").innerHTML = dark ? SVG.sun : SVG.moon;
-    $("themeLabel").textContent = dark ? "Light theme" : "Dark theme";
+    $("themeLabel").textContent = dark ? t("lightTheme") : t("darkTheme");
     if (persist) store.set("phonolab_theme", mode);
     renderAtlas($("atlasFilter").value);
     updateRadar();
@@ -2268,21 +2718,25 @@ var QRCode = (function () {
 
   /* ---------- Metric bars ---------- */
   var METRICS = [
-    { key: "sharpness", name: "Sharpness (Kiki)", color: "--phono-kiki" },
-    { key: "softness", name: "Softness (Bouba)", color: "--phono-bouba" },
-    { key: "size", name: "Size & Weight", color: "--phono-size" },
-    { key: "energy", name: "Energy & Brightness", color: "--phono-energy" }
+    { key: "sharpness", nameKey: "metricSharp", color: "--phono-kiki" },
+    { key: "softness", nameKey: "metricSoft", color: "--phono-bouba" },
+    { key: "size", nameKey: "metricSize", color: "--phono-size" },
+    { key: "energy", nameKey: "metricEnergy", color: "--phono-energy" }
   ];
+  function metricName(m) { return t(m.nameKey); }
   function metersHTML(res) {
     return METRICS.map(function (m) {
       return '<div class="metric-row">' +
-        '<div class="metric-head"><span class="lumi-body-s metric-name"><i class="metric-dot" style="background:var(' + m.color + ')"></i>' + m.name + '</span>' +
+        '<div class="metric-head"><span class="lumi-body-s metric-name"><i class="metric-dot" style="background:var(' + m.color + ')"></i>' + esc(metricName(m)) + '</span>' +
         '<span class="lumi-code metric-val">' + res[m.key] + ' / 100</span></div>' +
         '<div class="metric-track"><div class="metric-fill" style="width:' + res[m.key] + '%;background:var(' + m.color + ')"></div></div>' +
         '</div>';
     }).join("");
   }
-  var TYPE_LABEL = { sharp: "sharp", soft: "soft", high: "high", low: "low", neutral: "neutral", silent: "silent" };
+  function typeLabel(tp) {
+    var map = { sharp: "typeSharp", soft: "typeSoft", high: "typeHigh", low: "typeLow", neutral: "typeNeutral", silent: "typeSilent" };
+    return t(map[tp] || "typeNeutral");
+  }
 
   /* ================= LEFT NAVIGATION ================= */
   var current = "studio";
@@ -2466,31 +2920,35 @@ var QRCode = (function () {
     syncPresetChips(raw);
 
     $("wordTag").textContent = r.word ? cap(raw.trim()) : "—";
-    $("stageArchetype").textContent = "Profile: " + r.archetype;
+    $("stageArchetype").textContent = t("profilePrefix") + localArch(r.archetype);
     $("meters").innerHTML = metersHTML(r);
-    $("verdict").textContent = r.verdict;
+    $("verdict").textContent = localVerdict(r);
 
     $("passport").innerHTML = r.units.length ? r.units.map(function (u) {
       var tip = u.note + " | sharp +" + u.s + ", soft +" + u.b + ", size " + (u.z >= 0 ? "+" : "") + u.z + ", energy " + (u.e >= 0 ? "+" : "") + u.e;
-      return '<span class="ltr t-' + u.type + '" title="' + esc(tip) + '">' + esc(u.text) + '<small>' + TYPE_LABEL[u.type] + '</small></span>';
-    }).join("") : '<span class="lumi-body-s lab-subtitle">No letters yet.</span>';
+      return '<span class="ltr t-' + u.type + '" title="' + esc(tip) + '">' + esc(u.text) + '<small>' + esc(typeLabel(u.type)) + '</small></span>';
+    }).join("") : '<span class="lumi-body-s lab-subtitle">' + esc(t("noLetters")) + '</span>';
 
     if (r.phonesthemes.length) {
       $("phBadge").textContent = r.phonesthemes.map(function (p) { return (p.pos === "end" ? "-" : "") + p.id + (p.pos === "start" ? "-" : ""); }).join(" + ");
       $("phFound").innerHTML = r.phonesthemes.map(function (p) {
-        return '<div><b>' + (p.pos === "end" ? "-" : "") + p.id + (p.pos === "start" ? "-" : "") + '</b> — ' + esc(p.meaning) +
-          ' <span class="lab-subtitle">(e.g. ' + p.words.slice(0, 4).map(function (w) {
+        return '<div><b>' + (p.pos === "end" ? "-" : "") + p.id + (p.pos === "start" ? "-" : "") + '</b> — ' + esc(localPhMeaning(p)) +
+          ' <span class="lab-subtitle">(' + (lang === "ru" ? "напр. " : "e.g. ") + p.words.slice(0, 4).map(function (w) {
             return '<button type="button" class="lumi-chip" data-jump="' + w + '" style="min-height:24px;padding:0 9px;font-size:12px;">' + w + '</button>';
           }).join(" ") + ')</span></div>';
       }).join("");
     } else {
-      $("phBadge").textContent = "no cluster";
-      $("phFound").textContent = "No match from our 10 Table 1 phonesthemes — general sound balance applies.";
+      $("phBadge").textContent = t("noCluster");
+      $("phFound").textContent = t("noClusterDesc");
     }
 
-    $("mathNote").innerHTML = "Sharp points = <b>" + r.raw.S.toFixed(1) + "</b>, soft points = <b>" + r.raw.B.toFixed(1) + "</b>. " +
-      "Sharpness = sharp ÷ (sharp + soft) × 100. Size comes from vowels (high vowels like <i>i, ee</i> shrink the shape; low vowels like <i>o, oo, u</i> enlarge it) and syllable count (" + r.syllables + "). " +
-      "Energy comes from bright vowels and fricative sounds. Phonesthemes add subtle Table 1 modifiers.";
+    $("mathNote").innerHTML = lang === "ru"
+      ? ("Баллы резкости = <b>" + r.raw.S.toFixed(1) + "</b>, баллы мягкости = <b>" + r.raw.B.toFixed(1) + "</b>. " +
+        "Резкость = резкость ÷ (резкость + мягкость) × 100. Размер задают гласные (высокие гласные <i>i, ee</i> сжимают форму; низкие <i>o, oo, u</i> увеличивают её) и число слогов (" + r.syllables + "). " +
+        "Энергия зависит от ярких гласных и щелевых согласных. Фонестемы добавляют модификаторы Таблицы 1.")
+      : ("Sharp points = <b>" + r.raw.S.toFixed(1) + "</b>, soft points = <b>" + r.raw.B.toFixed(1) + "</b>. " +
+        "Sharpness = sharp ÷ (sharp + soft) × 100. Size comes from vowels (high vowels like <i>i, ee</i> shrink the shape; low vowels like <i>o, oo, u</i> enlarge it) and syllable count (" + r.syllables + "). " +
+        "Energy comes from bright vowels and fricative sounds. Phonesthemes add subtle Table 1 modifiers.");
   }
 
   $("phFound").addEventListener("click", function (e) {
@@ -2500,7 +2958,7 @@ var QRCode = (function () {
 
   $("sayBtn").addEventListener("click", function () {
     try {
-      if (!("speechSynthesis" in window)) { alert("Your browser has no built-in speech voice. PhonoLab works fine without sound."); return; }
+      if (!("speechSynthesis" in window)) { alert(t("noSpeech")); return; }
       var u = new SpeechSynthesisUtterance($("wordIn").value || "PhonoLab");
       u.lang = "en-GB"; u.rate = 0.85;
       speechSynthesis.cancel(); speechSynthesis.speak(u);
@@ -2541,12 +2999,12 @@ var QRCode = (function () {
     var title = cap($("wordIn").value.trim()) || "—";
     c.fillText(title.length > 14 ? title.slice(0, 14) + "…" : title, tx, 174);
     c.fillStyle = mut; c.font = "400 20px 'Google Sans Flex', Segoe UI, Arial, sans-serif";
-    c.fillText("Profile: " + r.archetype, tx, 208);
+    c.fillText(t("profilePrefix") + localArch(r.archetype), tx, 208);
 
     var cols = dark ? ["#ff7043", "#9dd2ff", "#d9ceff", "#ffa6d7"] : ["#e04f26", "#2575fc", "#705ec2", "#c84288"];
     METRICS.forEach(function (m, i) {
       var y = 264 + i * 68;
-      c.fillStyle = fg; c.font = "500 22px 'Google Sans Flex', Segoe UI, Arial, sans-serif"; c.fillText(m.name, tx, y);
+      c.fillStyle = fg; c.font = "500 22px 'Google Sans Flex', Segoe UI, Arial, sans-serif"; c.fillText(metricName(m), tx, y);
       c.font = "500 22px 'Google Sans Code', monospace"; c.fillText(String(r[m.key]), tx + 505, y);
       c.fillStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)"; roundRect(c, tx, y + 14, 540, 10, 5); c.fill();
       c.fillStyle = cols[i]; roundRect(c, tx, y + 14, Math.max(10, 540 * r[m.key] / 100), 10, 5); c.fill();
@@ -2592,21 +3050,30 @@ var QRCode = (function () {
     animB.target = resB; animB.unitCount = resB.units.length || 4;
     $("vsTagA").textContent = cap($("vsA").value.trim()) || "—";
     $("vsTagB").textContent = cap($("vsB").value.trim()) || "—";
-    $("vsArchA").textContent = resA.archetype; $("vsArchB").textContent = resB.archetype;
+    $("vsArchA").textContent = localArch(resA.archetype); $("vsArchB").textContent = localArch(resB.archetype);
     $("vsMetA").innerHTML = metersHTML(resA); $("vsMetB").innerHTML = metersHTML(resB);
 
-    var nA = cap($("vsA").value.trim()) || "Word A", nB = cap($("vsB").value.trim()) || "Word B";
+    var nA = cap($("vsA").value.trim()) || t("wordA"), nB = cap($("vsB").value.trim()) || t("wordB");
     var rows = METRICS.map(function (m) {
-      var a = resA[m.key], b = resB[m.key], d = a - b, win = d === 0 ? "Equal" : (d > 0 ? esc(nA) : esc(nB));
-      return '<tr><td>' + m.name + '</td><td class="num">' + a + '%</td><td class="num">' + b + '%</td><td class="num">' + (d > 0 ? "+" : "") + d + '</td><td>' + win + '</td></tr>';
+      var a = resA[m.key], b = resB[m.key], d = a - b, win = d === 0 ? (lang === "ru" ? "Равно" : "Equal") : (d > 0 ? esc(nA) : esc(nB));
+      return '<tr><td>' + esc(metricName(m)) + '</td><td class="num">' + a + '%</td><td class="num">' + b + '%</td><td class="num">' + (d > 0 ? "+" : "") + d + '</td><td>' + win + '</td></tr>';
     }).join("");
     var diff = 0; METRICS.forEach(function (m) { diff += Math.abs(resA[m.key] - resB[m.key]); });
     var sim = Math.round(100 - diff / 4);
-    $("vsTable").innerHTML = '<table class="lumi-data-table"><tr><th>Metric</th><th class="num">' + esc(nA) + '</th><th class="num">' + esc(nB) + '</th><th class="num">Diff</th><th>Higher</th></tr>' + rows +
-      '<tr><td><b>Sound similarity</b></td><td colspan="4"><b>' + sim + '%</b> <span class="lab-subtitle">(100% = identical profile)</span></td></tr></table>';
-    var sharper = resA.sharpness === resB.sharpness ? "Both words are equally sharp." : (resA.sharpness > resB.sharpness ? nA : nB) + " sounds sharper and more like Kiki.";
-    var bigger = resA.size === resB.size ? "They feel the same size." : (resA.size > resB.size ? nA : nB) + " feels larger and heavier.";
-    $("vsVerdict").textContent = sharper + " " + bigger + " Similarity: " + sim + "%.";
+    $("vsTable").innerHTML = lang === "ru"
+      ? ('<table class="lumi-data-table"><tr><th>Метрика</th><th class="num">' + esc(nA) + '</th><th class="num">' + esc(nB) + '</th><th class="num">Разн.</th><th>Выше</th></tr>' + rows +
+        '<tr><td><b>Звуковое сходство</b></td><td colspan="4"><b>' + sim + '%</b> <span class="lab-subtitle">(100% = одинаковый профиль)</span></td></tr></table>')
+      : ('<table class="lumi-data-table"><tr><th>Metric</th><th class="num">' + esc(nA) + '</th><th class="num">' + esc(nB) + '</th><th class="num">Diff</th><th>Higher</th></tr>' + rows +
+        '<tr><td><b>Sound similarity</b></td><td colspan="4"><b>' + sim + '%</b> <span class="lab-subtitle">(100% = identical profile)</span></td></tr></table>');
+    if (lang === "ru") {
+      var sharperRu = resA.sharpness === resB.sharpness ? "Оба слова одинаково резкие." : (resA.sharpness > resB.sharpness ? nA : nB) + " звучит резче и ближе к Kiki.";
+      var biggerRu = resA.size === resB.size ? "Оба слова ощущаются одного размера." : (resA.size > resB.size ? nA : nB) + " ощущается крупнее и тяжелее.";
+      $("vsVerdict").textContent = sharperRu + " " + biggerRu + " Сходство: " + sim + "%.";
+    } else {
+      var sharper = resA.sharpness === resB.sharpness ? "Both words are equally sharp." : (resA.sharpness > resB.sharpness ? nA : nB) + " sounds sharper and more like Kiki.";
+      var bigger = resA.size === resB.size ? "They feel the same size." : (resA.size > resB.size ? nA : nB) + " feels larger and heavier.";
+      $("vsVerdict").textContent = sharper + " " + bigger + " Similarity: " + sim + "%.";
+    }
     updateRadar();
   }
 
@@ -2629,7 +3096,7 @@ var QRCode = (function () {
     METRICS.forEach(function (m, i) {
       var a = -Math.PI / 2 + i * 2 * Math.PI / n;
       c.beginPath(); c.moveTo(cx, cy); c.lineTo(cx + Math.cos(a) * R, cy + Math.sin(a) * R); c.stroke();
-      c.fillText(m.name.split(" (")[0], cx + Math.cos(a) * (R + 24), cy + Math.sin(a) * (R + 18) + 4);
+      c.fillText(metricName(m).split(" (")[0], cx + Math.cos(a) * (R + 24), cy + Math.sin(a) * (R + 18) + 4);
     });
     var colA = css("--phono-kiki"), colB = css("--phono-bouba");
     [[resA, colA, cap($("vsA").value.trim()) || "A"], [resB, colB, cap($("vsB").value.trim()) || "B"]].forEach(function (o, idx) {
@@ -2654,18 +3121,18 @@ var QRCode = (function () {
     var q = (filter || "").trim().toLowerCase();
     var list = PhonoCore.PHONESTHEMES.filter(function (p) {
       if (!q) return true;
-      return p.id.indexOf(q) >= 0 || p.meaning.toLowerCase().indexOf(q) >= 0 || p.words.some(function (w) { return w.indexOf(q) >= 0; });
+      return p.id.indexOf(q) >= 0 || p.meaning.toLowerCase().indexOf(q) >= 0 || localPhMeaning(p).toLowerCase().indexOf(q) >= 0 || p.words.some(function (w) { return w.indexOf(q) >= 0; });
     });
     $("atlasGrid").innerHTML = list.length ? list.map(function (p) {
       var tag = (p.pos === "end" ? "-" : "") + p.id + (p.pos === "start" ? "-" : "");
       return '<div class="ph-card">' +
         '<div class="ph-head"><span class="ph-pill" style="color:hsl(' + p.hue + ',70%,' + (isDark() ? "70%" : "42%") + ');">' + tag + '</span>' +
-        '<span class="lumi-code lab-subtitle" style="font-size:12px;">' + p.words.length + ' words</span></div>' +
-        '<p class="ph-meaning">' + esc(p.meaning) + '</p>' +
+        '<span class="lumi-code lab-subtitle" style="font-size:12px;">' + p.words.length + (lang === "ru" ? " слов" : " words") + '</span></div>' +
+        '<p class="ph-meaning">' + esc(localPhMeaning(p)) + '</p>' +
         '<div class="ph-words">' + p.words.map(function (w) {
           return '<button type="button" class="lumi-chip" data-w="' + w + '">' + w + '</button>';
         }).join("") + '</div></div>';
-    }).join("") : '<p class="lumi-body-m lab-subtitle">No phonesthemes match "' + esc(filter) + '".</p>';
+    }).join("") : '<p class="lumi-body-m lab-subtitle">' + (lang === "ru" ? 'Ничего не найдено для «' + esc(filter) + '».' : 'No phonesthemes match "' + esc(filter) + '".') + '</p>';
   }
   renderAtlas("");
   $("atlasFilter").addEventListener("input", function () { renderAtlas(this.value); });
@@ -2679,7 +3146,8 @@ var QRCode = (function () {
     $("dictCats").innerHTML = DICT_CATS.map(function (c) {
       var act = c === activeDictCat;
       var cnt = c === "All" ? analyzedDict.length : analyzedDict.filter(function (x) { return x.cat === c; }).length;
-      return '<button type="button" class="lumi-chip' + (act ? " is-active" : "") + '" data-cat="' + esc(c) + '" aria-pressed="' + (act ? "true" : "false") + '">' + esc(c) + ' <span class="lumi-code" style="font-size:11.5px;opacity:0.75;">' + cnt + '</span></button>';
+      var label = lang === "ru" ? (DICT_CAT_RU[c] || c) : c;
+      return '<button type="button" class="lumi-chip' + (act ? " is-active" : "") + '" data-cat="' + esc(c) + '" aria-pressed="' + (act ? "true" : "false") + '">' + esc(label) + ' <span class="lumi-code" style="font-size:11.5px;opacity:0.75;">' + cnt + '</span></button>';
     }).join("");
   }
   function renderDict() {
@@ -2689,26 +3157,30 @@ var QRCode = (function () {
       var qOk = !q || x.word.toLowerCase().indexOf(q) >= 0 || x.note.toLowerCase().indexOf(q) >= 0 || x.cat.toLowerCase().indexOf(q) >= 0;
       return catOk && qOk;
     });
-    $("dictLead").textContent = "Showing " + items.length + " of " + analyzedDict.length + " curated words (+ 120 phonestheme examples above). Click any word to open it in the Studio.";
+    $("dictLead").textContent = lang === "ru"
+      ? ("Показано " + items.length + " из " + analyzedDict.length + " слов (+ 120 примеров фонестем выше). Нажмите на любое слово, чтобы открыть в Студии.")
+      : ("Showing " + items.length + " of " + analyzedDict.length + " curated words (+ 120 phonestheme examples above). Click any word to open it in the Studio.");
     $("dictGrid").innerHTML = items.length ? items.map(function (x) {
+      var catLabel = lang === "ru" ? (DICT_CAT_RU[x.cat] || x.cat) : x.cat;
       return '<button type="button" class="dict-card" data-w="' + esc(x.word) + '">' +
         '<div class="dict-card-top"><span class="dict-word">' + esc(x.word) + '</span><span class="dict-metrics">S ' + x.r.sharpness + '</span></div>' +
         '<span class="dict-cat">' + esc(x.note) + '</span>' +
-        '<span class="dict-metrics">Z ' + x.r.size + ' · E ' + x.r.energy + ' · ' + esc(x.cat) + '</span>' +
+        '<span class="dict-metrics">Z ' + x.r.size + ' · E ' + x.r.energy + ' · ' + esc(catLabel) + '</span>' +
         '</button>';
-    }).join("") : '<p class="lumi-body-m lab-subtitle">No dictionary words match your search.</p>';
+    }).join("") : '<p class="lumi-body-m lab-subtitle">' + (lang === "ru" ? "Слова по запросу не найдены." : "No dictionary words match your search.") + '</p>';
   }
   renderDictCats(); renderDict();
   $("dictCats").addEventListener("click", function (e) { var b = e.target.closest("[data-cat]"); if (!b) return; activeDictCat = b.getAttribute("data-cat"); renderDictCats(); renderDict(); });
   $("dictSearch").addEventListener("input", renderDict);
   $("dictGrid").addEventListener("click", function (e) { var c = e.target.closest("[data-w]"); if (c) openInStudio(c.getAttribute("data-w")); });
 
-  (function updateDictCountBadge() {
+  function updateDictCountBadge() {
     var uniq = {};
     PhonoCore.PHONESTHEMES.forEach(function (p) { p.words.forEach(function (w) { uniq[w.toLowerCase()] = 1; }); });
     WORD_DICTIONARY.forEach(function (d) { uniq[d[0].toLowerCase()] = 1; });
-    $("dictSummaryBadge").textContent = PhonoCore.PHONESTHEMES.length + " clusters · " + Object.keys(uniq).length + " words";
-  })();
+    $("dictSummaryBadge").textContent = PhonoCore.PHONESTHEMES.length + (lang === "ru" ? " кластеров · " : " clusters · ") + Object.keys(uniq).length + (lang === "ru" ? " слов" : " words");
+  }
+  updateDictCountBadge();
 
   /* Mini-Corpus */
   var CORPUS = [
@@ -2726,14 +3198,23 @@ var QRCode = (function () {
     var d = corpusData();
     var mA = d.filter(function (x) { return x.group === "A" && x.match; }).length, mB = d.filter(function (x) { return x.group === "B" && x.match; }).length;
     var avg = function (g, k) { var s = d.filter(function (x) { return x.group === g; }); return Math.round(s.reduce(function (acc, x) { return acc + x.r[k]; }, 0) / s.length); };
-    $("corpusStats").innerHTML =
-      '<div class="stat-tile"><span>Group A matches</span><b>' + mA + ' / 12 (' + Math.round(mA / 12 * 100) + '%)</b></div>' +
-      '<div class="stat-tile"><span>Group B matches</span><b>' + mB + ' / 12 (' + Math.round(mB / 12 * 100) + '%)</b></div>' +
-      '<div class="stat-tile"><span>Total matches</span><b>' + (mA + mB) + ' / 24 (' + Math.round((mA + mB) / 24 * 100) + '%)</b></div>' +
-      '<div class="stat-tile"><span>Avg Sharpness A vs B</span><b>' + avg("A", "sharpness") + ' vs ' + avg("B", "sharpness") + '</b></div>';
-    $("corpusTable").innerHTML = '<tr><th>#</th><th>Name</th><th>Type</th><th>Group</th><th class="num">Sharp</th><th class="num">Soft</th><th class="num">Size</th><th class="num">Energy</th><th>Match</th></tr>' +
+    $("corpusStats").innerHTML = lang === "ru"
+      ? ('<div class="stat-tile"><span>Совпадения группы A</span><b>' + mA + ' / 12 (' + Math.round(mA / 12 * 100) + '%)</b></div>' +
+        '<div class="stat-tile"><span>Совпадения группы B</span><b>' + mB + ' / 12 (' + Math.round(mB / 12 * 100) + '%)</b></div>' +
+        '<div class="stat-tile"><span>Всего совпадений</span><b>' + (mA + mB) + ' / 24 (' + Math.round((mA + mB) / 24 * 100) + '%)</b></div>' +
+        '<div class="stat-tile"><span>Ср. резкость A и B</span><b>' + avg("A", "sharpness") + ' / ' + avg("B", "sharpness") + '</b></div>')
+      : ('<div class="stat-tile"><span>Group A matches</span><b>' + mA + ' / 12 (' + Math.round(mA / 12 * 100) + '%)</b></div>' +
+        '<div class="stat-tile"><span>Group B matches</span><b>' + mB + ' / 12 (' + Math.round(mB / 12 * 100) + '%)</b></div>' +
+        '<div class="stat-tile"><span>Total matches</span><b>' + (mA + mB) + ' / 24 (' + Math.round((mA + mB) / 24 * 100) + '%)</b></div>' +
+        '<div class="stat-tile"><span>Avg Sharpness A vs B</span><b>' + avg("A", "sharpness") + ' vs ' + avg("B", "sharpness") + '</b></div>');
+    var head = lang === "ru"
+      ? '<tr><th>#</th><th>Имя</th><th>Тип</th><th>Группа</th><th class="num">Резк.</th><th class="num">Мягк.</th><th class="num">Разм.</th><th class="num">Энерг.</th><th>Совп.</th></tr>'
+      : '<tr><th>#</th><th>Name</th><th>Type</th><th>Group</th><th class="num">Sharp</th><th class="num">Soft</th><th class="num">Size</th><th class="num">Energy</th><th>Match</th></tr>';
+    $("corpusTable").innerHTML = head +
       d.map(function (x, i) {
-        return '<tr><td class="num">' + (i + 1) + '</td><td><button type="button" class="lumi-chip" data-w="' + x.name + '" style="min-height:28px;padding:0 10px;font-size:12.5px;">' + x.name + '</button></td><td>' + esc(x.kind) + '</td><td>' + (x.group === "A" ? "A: soft / kind" : "B: sharp / tech / villain") + '</td><td class="num">' + x.r.sharpness + '</td><td class="num">' + x.r.softness + '</td><td class="num">' + x.r.size + '</td><td class="num">' + x.r.energy + '</td><td><span class="' + (x.match ? "badge-ok" : "badge-no") + '">' + (x.match ? SVG.check + " Yes" : SVG.cross + " No") + '</span></td></tr>';
+        var grp = lang === "ru" ? (x.group === "A" ? "A: мягкое / доброе" : "B: резкое / тех / злодей") : (x.group === "A" ? "A: soft / kind" : "B: sharp / tech / villain");
+        var okTxt = lang === "ru" ? "Да" : "Yes", noTxt = lang === "ru" ? "Нет" : "No";
+        return '<tr><td class="num">' + (i + 1) + '</td><td><button type="button" class="lumi-chip" data-w="' + x.name + '" style="min-height:28px;padding:0 10px;font-size:12.5px;">' + x.name + '</button></td><td>' + esc(x.kind) + '</td><td>' + grp + '</td><td class="num">' + x.r.sharpness + '</td><td class="num">' + x.r.softness + '</td><td class="num">' + x.r.size + '</td><td class="num">' + x.r.energy + '</td><td><span class="' + (x.match ? "badge-ok" : "badge-no") + '">' + (x.match ? SVG.check + " " + okTxt : SVG.cross + " " + noTxt) + '</span></td></tr>';
       }).join("");
   }
   $("corpusTable").addEventListener("click", function (e) { var b = e.target.closest("[data-w]"); if (b) openInStudio(b.getAttribute("data-w")); });
@@ -2755,7 +3236,7 @@ var QRCode = (function () {
       c.fillText(x.name, 0, 4); c.restore();
     });
     c.fillStyle = css("--on-surface"); c.font = "500 12px 'Google Sans Flex', Segoe UI, sans-serif";
-    c.fillText("Sharpness by name (faded = no match, dashed line = 50)", pad, 13);
+    c.fillText(lang === "ru" ? "Резкость по имени (бледный = нет совп., пунктир = 50)" : "Sharpness by name (faded = no match, dashed line = 50)", pad, 13);
   }
 
   /* ================= TAB 4: WAVY SLIDERS & NAME GENERATOR ================= */
@@ -2765,9 +3246,14 @@ var QRCode = (function () {
   var CODAS = ["", "k", "t", "x", "z", "s", "m", "n", "l", "r", "b", "nd", "rk", "mp", "ck", "sh"];
   var pageIdx = 0;
   var phSel = $("gP");
-  phSel.innerHTML = '<option value="">No phonestheme</option>' + PhonoCore.PHONESTHEMES.map(function (p, i) {
-    return '<option value="' + i + '">' + (p.pos === "end" ? "-" : "") + p.id + (p.pos === "start" ? "-" : "") + ' — ' + esc(p.meaning) + '</option>';
-  }).join("");
+  function populateGenSelect() {
+    var cur = phSel.value;
+    phSel.innerHTML = '<option value="">' + esc(t("noPh")) + '</option>' + PhonoCore.PHONESTHEMES.map(function (p, i) {
+      return '<option value="' + i + '">' + (p.pos === "end" ? "-" : "") + p.id + (p.pos === "start" ? "-" : "") + ' — ' + esc(localPhMeaning(p)) + '</option>';
+    }).join("");
+    phSel.value = cur;
+  }
+  populateGenSelect();
 
   function nice(n) {
     if (n.length < 3 || n.length > 10) return false;
@@ -2826,9 +3312,9 @@ var QRCode = (function () {
         '<div class="namecard-canvas"><canvas id="nc' + i + '"></canvas></div>' +
         '<b>' + cap(c.name) + '</b>' +
         '<span class="lumi-code lab-subtitle" style="font-size:12px;">S ' + c.r.sharpness + ' · Z ' + c.r.size + ' · E ' + c.r.energy + '</span>' +
-        '<span class="lumi-chip" style="min-height:24px;padding:0 10px;font-size:11.5px;background:var(--surface-bright);">Fit: ' + Math.max(0, Math.round(100 - c.d / 3)) + '%</span>' +
+        '<span class="lumi-chip" style="min-height:24px;padding:0 10px;font-size:11.5px;background:var(--surface-bright);">' + esc(t("fitLabel")) + ': ' + Math.max(0, Math.round(100 - c.d / 3)) + '%</span>' +
         '</button>';
-    }).join("") : '<p class="lumi-body-m lab-subtitle">No names fit these settings. Try adjusting sliders.</p>';
+    }).join("") : '<p class="lumi-body-m lab-subtitle">' + esc(t("noGenFit")) + '</p>';
     list.forEach(function (c, i) {
       var f = fit($("nc" + i));
       drawProceduralShape(f.ctx, f.w / 2, f.h / 2, Math.min(f.w, f.h) * (0.21 + 0.12 * c.r.size / 100), {
@@ -2999,23 +3485,26 @@ var QRCode = (function () {
   var LEVELS = ["A1–A2", "B1", "B2", "C1–C2"];
   var AGES = ["Under 12", "12–14", "15–17", "18–25", "26+"];
   var TRIALS = [
-    { type: "Bouba-Kiki", word: "Kiki", q: 'Which shape is called "Kiki"?', correct: "sharp", sharpLeft: false },
-    { type: "Bouba-Kiki", word: "Bouba", q: 'Which shape is called "Bouba"?', correct: "round", sharpLeft: true },
-    { type: "Bouba-Kiki", word: "Takete", q: 'Which shape is called "Takete"?', correct: "sharp", sharpLeft: true },
-    { type: "Bouba-Kiki", word: "Maluma", q: 'Which shape is called "Maluma"?', correct: "round", sharpLeft: false },
-    { type: "Bouba-Kiki", word: "Zitik", q: 'Which shape is called "Zitik"?', correct: "sharp", sharpLeft: false },
-    { type: "Bouba-Kiki", word: "Lomba", q: 'Which shape is called "Lomba"?', correct: "round", sharpLeft: true },
-    { type: "Phonestheme", word: "Glintle", q: "What is a glintle?", opts: ["A tiny light that shines in the dark", "A heavy, dirty stone"], correct: 0 },
-    { type: "Phonestheme", word: "Slumpet", q: "What is a slumpet?", opts: ["A fast, sharp metal needle", "A slow, wet and heavy animal"], correct: 1 },
-    { type: "Phonestheme", word: "Snarkle", q: "What is a snarkle?", opts: ["An angry sound made through the nose", "A soft, warm blanket"], correct: 0 },
-    { type: "Phonestheme", word: "Flittery", q: "What does flittery mean?", opts: ["Sleeping deeply", "Moving fast and lightly"], correct: 1 },
-    { type: "Phonestheme", word: "Cragmor", q: "What is a cragmor?", opts: ["A broken, rocky cliff", "A soft white cloud"], correct: 0 },
-    { type: "Phonestheme", word: "Grumpox", q: "What is a grumpox?", opts: ["A small, bright bird", "A big, rough and angry animal"], correct: 1 }
+    { type: "Bouba-Kiki", word: "Kiki", q: 'Which shape is called "Kiki"?', qRu: 'Какую форму вам напоминает слово «Kiki»?', correct: "sharp", sharpLeft: false },
+    { type: "Bouba-Kiki", word: "Bouba", q: 'Which shape is called "Bouba"?', qRu: 'Какую форму вам напоминает слово «Bouba»?', correct: "round", sharpLeft: true },
+    { type: "Bouba-Kiki", word: "Takete", q: 'Which shape is called "Takete"?', qRu: 'Какую форму вам напоминает слово «Takete»?', correct: "sharp", sharpLeft: true },
+    { type: "Bouba-Kiki", word: "Maluma", q: 'Which shape is called "Maluma"?', qRu: 'Какую форму вам напоминает слово «Maluma»?', correct: "round", sharpLeft: false },
+    { type: "Bouba-Kiki", word: "Zitik", q: 'Which shape is called "Zitik"?', qRu: 'Какую форму вам напоминает слово «Zitik»?', correct: "sharp", sharpLeft: false },
+    { type: "Bouba-Kiki", word: "Lomba", q: 'Which shape is called "Lomba"?', qRu: 'Какую форму вам напоминает слово «Lomba»?', correct: "round", sharpLeft: true },
+    { type: "Phonestheme", word: "Glintle", q: "What is a glintle?", qRu: "Что такое «Glintle»?", opts: ["A tiny light that shines in the dark", "A heavy, dirty stone"], optsRu: ["Маленький огонёк, светящийся в темноте", "Тяжёлый грязный камень"], correct: 0 },
+    { type: "Phonestheme", word: "Slumpet", q: "What is a slumpet?", qRu: "Что такое «Slumpet»?", opts: ["A fast, sharp metal needle", "A slow, wet and heavy animal"], optsRu: ["Быстрая острая металлическая игла", "Медленное, влажное и тяжёлое животное"], correct: 1 },
+    { type: "Phonestheme", word: "Snarkle", q: "What is a snarkle?", qRu: "Что такое «Snarkle»?", opts: ["An angry sound made through the nose", "A soft, warm blanket"], optsRu: ["Сердитый звук через нос", "Мягкое тёплое одеяло"], correct: 0 },
+    { type: "Phonestheme", word: "Flittery", q: "What does flittery mean?", qRu: "Что означает «Flittery»?", opts: ["Sleeping deeply", "Moving fast and lightly"], optsRu: ["Крепко спящий", "Движущийся быстро и легко"], correct: 1 },
+    { type: "Phonestheme", word: "Cragmor", q: "What is a cragmor?", qRu: "Что такое «Cragmor»?", opts: ["A broken, rocky cliff", "A soft white cloud"], optsRu: ["Сломанная каменистая скала", "Мягкое белое облако"], correct: 0 },
+    { type: "Phonestheme", word: "Grumpox", q: "What is a grumpox?", qRu: "Что такое «Grumpox»?", opts: ["A small, bright bird", "A big, rough and angry animal"], optsRu: ["Маленькая яркая птичка", "Большое, грубое и сердитое животное"], correct: 1 }
   ];
   var SHARP_PARAMS = { sharpness: 95, softness: 5, size: 55, energy: 78, wave: 0, speedMult: 1.1, unitCount: 7, phonesthemes: [] };
   var ROUND_PARAMS = { sharpness: 6, softness: 94, size: 65, energy: 36, wave: 0.35, speedMult: 0.85, unitCount: 6, phonesthemes: [] };
   var session = null, memoryOnly = [], remoteData = [], remoteConnected = false, lastRemoteSig = "", pollTimer = null, ws = null;
   var selectedAge = AGES[2], selectedLevel = LEVELS[1], answering = false;
+  var joinLangChosen = false;
+  function doneKey() { return "phonolab_done_" + activeRoom; }
+  function isRoomCompleted() { return !adminPin && store.get(doneKey()) === "1"; }
   var ADMIN_PIN_KEY = "phonolab_admin_pin";
   var adminPin = "";
   try { adminPin = sessionStorage.getItem(ADMIN_PIN_KEY) || ""; } catch (e) {}
@@ -3056,12 +3545,12 @@ var QRCode = (function () {
       QRCode.drawToCanvas($("qrCanvas"), url);
     }
     if (document.body.classList.contains("projector-mode")) {
-      $("qrProjRoom").textContent = "Room: " + activeRoom;
+      $("qrProjRoom").textContent = t("roomPrefix") + activeRoom;
       $("qrProjUrl").textContent = url;
       QRCode.drawToCanvas($("qrProjCanvas"), url);
     }
     if ($("qrModal") && !$("qrModal").hidden) {
-      $("qrModalRoomLabel").textContent = "Room: " + activeRoom;
+      $("qrModalRoomLabel").textContent = t("roomPrefix") + activeRoom;
       $("qrModalUrl").textContent = url;
       QRCode.drawToCanvas($("qrBigCanvas"), url);
     }
@@ -3134,13 +3623,13 @@ var QRCode = (function () {
           $("adminModal").hidden = true;
           syncAdminUI();
         } else {
-          $("adminPinError").textContent = "Wrong PIN.";
+          $("adminPinError").textContent = t("wrongPin");
           $("adminPinError").hidden = false;
         }
       })
       .catch(function () {
         $("adminSubmitBtn").disabled = false;
-        $("adminPinError").textContent = "Server unreachable. Check Internet connection.";
+        $("adminPinError").textContent = t("serverUnreach");
         $("adminPinError").hidden = false;
       });
   }
@@ -3202,8 +3691,8 @@ var QRCode = (function () {
     var url = joinUrl();
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(url).then(function () {
-        $("copyJoinLabel").textContent = "Copied";
-        setTimeout(function () { $("copyJoinLabel").textContent = "Copy link"; }, 1600);
+        $("copyJoinLabel").textContent = t("copied");
+        setTimeout(function () { $("copyJoinLabel").textContent = t("copyLink"); }, 1600);
       }).catch(function () {});
     }
   });
@@ -3227,13 +3716,13 @@ var QRCode = (function () {
         if (rows && rows[0] && rows[0].active_room && rows[0].active_room !== activeRoom) {
           activeRoom = rows[0].active_room;
           if ($("sessionInput")) $("sessionInput").value = activeRoom;
-          if ($("joinSessionBannerText")) $("joinSessionBannerText").textContent = "Live Experiment · Room: " + activeRoom;
+          if ($("joinSessionBannerText")) $("joinSessionBannerText").textContent = t("liveBannerPrefix") + activeRoom;
           renderQR();
         }
       }).catch(function () {});
   }
   function fetchRemoteResults(forceRedraw) {
-    if (!hasRemote()) { remoteConnected = false; setLivePill(false, "Local mode"); return; }
+    if (!hasRemote()) { remoteConnected = false; setLivePill(false, t("localMode")); return; }
     var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") +
       "/rest/v1/phonolab_answers?session_id=eq." + encodeURIComponent(activeRoom) +
       "&select=id,created_at,participant_id,age_group,english_level,trial_num,task_type,stimulus,choice,expected,correct,rt&order=id.asc&limit=3000";
@@ -3269,8 +3758,8 @@ var QRCode = (function () {
           });
         });
         remoteData = ordered;
-        setLivePill(true, "Live: " + activeRoom + " (" + remoteData.length + "p / " + rows.length + "a)");
-        $("resultsSourceLabel").textContent = "Live room: " + activeRoom;
+        setLivePill(true, (lang === "ru" ? "Онлайн: " : "Live: ") + activeRoom + " (" + remoteData.length + (lang === "ru" ? "у / " : "p / ") + rows.length + (lang === "ru" ? "о)" : "a)"));
+        $("resultsSourceLabel").textContent = t("roomPrefix") + activeRoom;
         if (!session && $("startBtn")) {
           var pc = $("introCountBadge");
           if (pc) pc.textContent = String(remoteData.length);
@@ -3282,7 +3771,7 @@ var QRCode = (function () {
       })
       .catch(function () {
         remoteConnected = false;
-        setLivePill(false, "Live unavailable · using local");
+        setLivePill(false, t("liveUnavail"));
       });
   }
   function pushSingleAnswer(rec, ans) {
@@ -3381,25 +3870,63 @@ var QRCode = (function () {
   }
 
   function expIntro() {
+    if (isRoomCompleted()) {
+      $("expStage").innerHTML = '<div class="quiz-summary">' +
+        '<div style="color:var(--primary);">' + SVG.award + '</div>' +
+        '<p class="lumi-headline-s" style="margin:0;">' + esc(t("alreadyDoneTitle")) + '</p>' +
+        '<p class="lumi-body-s lab-subtitle" style="margin:0;max-width:400px;">' + esc(t("alreadyDoneSub")) + '</p>' +
+        '<div class="row" style="justify-content:center;width:100%;">' +
+        '<button type="button" class="lumi-btn lumi-btn--accent" id="exploreDoneBtn">' + esc(t("exploreSite")) + '</button>' +
+        '</div></div>';
+      $("exploreDoneBtn").addEventListener("click", function () {
+        document.body.classList.remove("join-mode");
+        isJoinMode = false;
+        showTab("studio");
+      });
+      return;
+    }
+
+    if (isJoinMode && !joinLangChosen) {
+      $("expStage").innerHTML =
+        '<div class="quiz-prompt-box">' +
+        '<p class="lumi-headline-s" style="margin:0;">Выберите язык / Choose your language</p>' +
+        '<p class="lumi-body-s lab-subtitle" style="margin:4px 0 0;">На каком языке вам удобнее пройти тест?</p>' +
+        '</div>' +
+        '<div class="quiz-choices is-text" style="width:100%;max-width:420px;">' +
+        '<button type="button" class="quiz-shape-btn" id="pickRuBtn" style="text-align:center;font-weight:600;font-size:16px;">Русский</button>' +
+        '<button type="button" class="quiz-shape-btn" id="pickEnBtn" style="text-align:center;font-weight:600;font-size:16px;">English</button>' +
+        '</div>';
+      $("pickRuBtn").addEventListener("click", function () {
+        joinLangChosen = true;
+        setLang("ru");
+      });
+      $("pickEnBtn").addEventListener("click", function () {
+        joinLangChosen = true;
+        setLang("en");
+      });
+      return;
+    }
+
     var n = allData().length;
     $("expStage").innerHTML =
       '<div class="quiz-prompt-box">' +
-      '<p class="lumi-headline-s">Before we start</p>' +
-      '<p class="lumi-body-s lab-subtitle">12 quick questions (~30 sec). Answer fast on first feeling!</p>' +
+      '<p class="lumi-headline-s">' + esc(t("beforeStart")) + '</p>' +
+      '<p class="lumi-body-s lab-subtitle">' + esc(t("introSub")) + '</p>' +
       '<div class="setup-section">' +
-      '<span class="lumi-input-label">Age group</span>' +
+      '<span class="lumi-input-label">' + esc(t("ageGroup")) + '</span>' +
       '<div class="setup-chips" id="ageChips">' + AGES.map(function (a) {
-        return '<button type="button" class="lumi-chip' + (a === selectedAge ? " is-active" : "") + '" data-age="' + esc(a) + '">' + esc(a) + '</button>';
+        var label = lang === "ru" ? (AGE_RU[a] || a) : a;
+        return '<button type="button" class="lumi-chip' + (a === selectedAge ? " is-active" : "") + '" data-age="' + esc(a) + '">' + esc(label) + '</button>';
       }).join("") + '</div></div>' +
       '<div class="setup-section">' +
-      '<span class="lumi-input-label">English level</span>' +
+      '<span class="lumi-input-label">' + esc(t("engLevel")) + '</span>' +
       '<div class="setup-chips" id="lvlChips">' + LEVELS.map(function (l) {
         return '<button type="button" class="lumi-chip' + (l === selectedLevel ? " is-active" : "") + '" data-lvl="' + esc(l) + '">' + esc(l) + '</button>';
       }).join("") + '</div></div>' +
       '</div>' +
       '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">' +
-      '<button type="button" class="lumi-btn lumi-btn--accent" id="startBtn" style="width:100%;max-width:320px;min-height:48px;font-size:15.5px;">' + SVG.play + '<span>Start the experiment</span></button>' +
-      '<span class="lumi-body-s lab-subtitle">Participants in room: <b class="lumi-code" id="introCountBadge">' + n + '</b></span>' +
+      '<button type="button" class="lumi-btn lumi-btn--accent" id="startBtn" style="width:100%;max-width:320px;min-height:48px;font-size:15.5px;">' + SVG.play + '<span>' + esc(t("startExp")) + '</span></button>' +
+      '<span class="lumi-body-s lab-subtitle">' + esc(t("participantsInRoom")) + ' <b class="lumi-code" id="introCountBadge">' + n + '</b></span>' +
       '</div>';
     $("ageChips").addEventListener("click", function (e) {
       var b = e.target.closest("[data-age]"); if (!b) return;
@@ -3424,20 +3951,23 @@ var QRCode = (function () {
     if (session.i >= TRIALS.length) return finish();
     answering = false;
     var tr = TRIALS[session.i], html;
-    var prog = '<div class="quiz-top"><span class="lumi-body-s lab-subtitle">Round ' + (session.i + 1) + ' of 12 · ' + tr.type + '</span>' +
+    var typeLabel = (lang === "ru" && tr.type !== "Bouba-Kiki") ? "Фонестема" : tr.type;
+    var prog = '<div class="quiz-top"><span class="lumi-body-s lab-subtitle">' + esc(t("roundWord")) + ' ' + (session.i + 1) + ' ' + esc(t("ofWord")) + ' 12 · ' + esc(typeLabel) + '</span>' +
       '<span class="lumi-code">' + Math.round((session.i / 12) * 100) + '%</span></div>' +
       '<div class="lumi-progress-bar"><div class="lumi-progress-fill" style="width:' + (session.i / 12 * 100) + '%;"></div></div>';
+    var qText = (lang === "ru" && tr.qRu) ? tr.qRu : tr.q;
     if (tr.type === "Bouba-Kiki") {
       var left = tr.sharpLeft ? "sharp" : "round", right = tr.sharpLeft ? "round" : "sharp";
-      html = prog + '<div class="quiz-prompt-box"><p class="lumi-body-s lab-subtitle">' + esc(tr.q) + '</p><p class="lumi-display-s">' + esc(tr.word) + '</p></div>' +
+      html = prog + '<div class="quiz-prompt-box"><p class="lumi-body-s lab-subtitle">' + esc(qText) + '</p><p class="lumi-display-s">' + esc(tr.word) + '</p></div>' +
         '<div class="quiz-choices is-shapes">' +
-        '<button type="button" class="quiz-shape-btn" data-a="' + left + '"><div class="quiz-canvas-wrap"><canvas id="shpL"></canvas></div><span>Shape A</span></button>' +
-        '<button type="button" class="quiz-shape-btn" data-a="' + right + '"><div class="quiz-canvas-wrap"><canvas id="shpR"></canvas></div><span>Shape B</span></button>' +
+        '<button type="button" class="quiz-shape-btn" data-a="' + left + '"><div class="quiz-canvas-wrap"><canvas id="shpL"></canvas></div><span>' + esc(t("shapeA")) + '</span></button>' +
+        '<button type="button" class="quiz-shape-btn" data-a="' + right + '"><div class="quiz-canvas-wrap"><canvas id="shpR"></canvas></div><span>' + esc(t("shapeB")) + '</span></button>' +
         '</div>';
     } else {
-      html = prog + '<div class="quiz-prompt-box"><p class="lumi-body-s lab-subtitle">' + esc(tr.q) + '</p><p class="lumi-display-s">' + esc(tr.word) + '</p></div>' +
+      var opts = (lang === "ru" && tr.optsRu) ? tr.optsRu : tr.opts;
+      html = prog + '<div class="quiz-prompt-box"><p class="lumi-body-s lab-subtitle">' + esc(qText) + '</p><p class="lumi-display-s">' + esc(tr.word) + '</p></div>' +
         '<div class="quiz-choices is-text">' +
-        tr.opts.map(function (o, i) { return '<button type="button" class="quiz-shape-btn" data-a="' + i + '">' + esc(o) + '</button>'; }).join("") +
+        opts.map(function (o, i) { return '<button type="button" class="quiz-shape-btn" data-a="' + i + '">' + esc(o) + '</button>'; }).join("") +
         '</div>';
     }
     $("expStage").innerHTML = html;
@@ -3490,6 +4020,7 @@ var QRCode = (function () {
     var d = loadData();
     var rec = { id: session.id, date: session.date, age: session.age, level: session.level, answers: session.answers };
     d.push(rec); var saved = saveData(d);
+    store.set(doneKey(), "1");
     memoryOnly = memoryOnly.filter(function (p) { return p.id !== rec.id; });
     if (!saved) memoryOnly.push(rec);
     var bk = session.answers.filter(function (x) { return x.type === "Bouba-Kiki"; });
@@ -3499,18 +4030,19 @@ var QRCode = (function () {
     var totalPct = Math.round((bk.concat(ps).reduce(function (s, x) { return s + x.correct; }, 0) / session.answers.length) * 100);
     $("expStage").innerHTML = '<div class="quiz-summary">' +
       '<div style="color:var(--primary);">' + SVG.award + '</div>' +
-      '<p class="lumi-body-s lab-subtitle">Thank you! Experiment complete</p>' +
+      '<p class="lumi-headline-s" style="margin:0;">' + esc(t("thanksComplete")) + '</p>' +
       '<p class="lumi-display-l">' + totalPct + '%</p>' +
       '<div class="stat-grid" style="width:100%;">' +
       '<div class="stat-tile"><span>Bouba–Kiki</span><b>' + acc(bk) + '%</b></div>' +
-      '<div class="stat-tile"><span>Phonesthemes</span><b>' + acc(ps) + '%</b></div>' +
-      '<div class="stat-tile"><span>Avg time</span><b>' + rt + ' ms</b></div></div>' +
-      '<p class="lumi-body-s lab-subtitle" id="submitRemoteNote">' + (hasRemote() ? "All 12 answers synced live to room " + esc(activeRoom) + "." : (saved ? "Saved locally as " + esc(rec.id) : "Saved in session memory.")) + '</p>' +
+      '<div class="stat-tile"><span>' + esc(t("phonesthemeSeries")) + '</span><b>' + acc(ps) + '%</b></div>' +
+      '<div class="stat-tile"><span>' + esc(t("statAvgRt")) + '</span><b>' + rt + ' ms</b></div></div>' +
+      '<p class="lumi-body-s lab-subtitle" id="submitRemoteNote">' + (hasRemote() ? esc(t("syncedNote")) + esc(activeRoom) + "." : (saved ? esc(t("savedLocalNote")) + esc(rec.id) : esc(t("savedMemNote")))) + '</p>' +
+      '<p class="lumi-body-s lab-subtitle" style="margin:0;max-width:420px;">' + esc(t("watchDefenseNote")) + '</p>' +
       '<div class="row" style="justify-content:center;width:100%;">' +
-      '<button type="button" class="lumi-btn lumi-btn--accent" id="againBtn">Take again / Next</button>' +
-      (isJoinMode ? '<button type="button" class="lumi-btn" id="exploreFullBtn">Explore PhonoLab</button>' : '') +
+      (adminPin ? '<button type="button" class="lumi-btn" id="againBtn">' + esc(t("takeAgain")) + '</button>' : '') +
+      '<button type="button" class="lumi-btn lumi-btn--accent" id="exploreFullBtn">' + esc(t("exploreSite")) + '</button>' +
       '</div></div>';
-    $("againBtn").addEventListener("click", expIntro);
+    if ($("againBtn")) $("againBtn").addEventListener("click", expIntro);
     if ($("exploreFullBtn")) {
       $("exploreFullBtn").addEventListener("click", function () {
         document.body.classList.remove("join-mode");
@@ -3540,17 +4072,17 @@ var QRCode = (function () {
     var pc = function (a) { return a.length ? Math.round(a.reduce(function (s, x) { return s + x.correct; }, 0) / a.length * 100) + "%" : "—"; };
     var rt = all.length ? Math.round(all.reduce(function (s, x) { return s + x.rt; }, 0) / all.length) + " ms" : "—";
     $("expStats").innerHTML =
-      '<div class="stat-tile"><span>Participants</span><b>' + d.length + '</b></div>' +
+      '<div class="stat-tile"><span>' + esc(t("statParticipants")) + '</span><b>' + d.length + '</b></div>' +
       '<div class="stat-tile"><span>Bouba–Kiki</span><b>' + pc(bk) + '</b></div>' +
-      '<div class="stat-tile"><span>Phonesthemes</span><b>' + pc(ph) + '</b></div>' +
-      '<div class="stat-tile"><span>Avg RT</span><b>' + rt + '</b></div>';
+      '<div class="stat-tile"><span>' + esc(t("phonesthemeSeries")) + '</span><b>' + pc(ph) + '</b></div>' +
+      '<div class="stat-tile"><span>' + esc(t("statAvgRt")) + '</span><b>' + rt + '</b></div>';
 
-    $("liveAnswerTotal").textContent = all.length + " answer" + (all.length === 1 ? "" : "s");
+    $("liveAnswerTotal").textContent = all.length + " " + (all.length === 1 ? t("answerWord") : t("answersWord"));
     if (all.length) {
       var latest = all.slice().sort(function (a, b) { return (a.id || 0) - (b.id || 0); }).slice(-1)[0];
-      $("liveTicker").firstElementChild.textContent = "Latest: " + latest.stimulus + " — " + (latest.correct ? "Match" : "Opposite") + " (" + latest.rt + " ms)";
+      $("liveTicker").firstElementChild.textContent = t("latestLabel") + latest.stimulus + " — " + (latest.correct ? t("matchWord") : t("oppositeWord")) + " (" + latest.rt + " ms)";
     } else {
-      $("liveTicker").firstElementChild.textContent = "Waiting for the first answer...";
+      $("liveTicker").firstElementChild.textContent = t("waitFirst");
     }
 
     $("liveTrialBars").innerHTML = TRIALS.map(function (tr) {
@@ -3565,9 +4097,9 @@ var QRCode = (function () {
     }).join("");
 
     var st = levelStats();
-    barChart($("accChart"), st, [{ k: "bk", label: "Bouba–Kiki", color: css("--phono-kiki") }, { k: "ph", label: "Phonestheme", color: css("--phono-bouba") }], 100, "%");
+    barChart($("accChart"), st, [{ k: "bk", label: "Bouba–Kiki", color: css("--phono-kiki") }, { k: "ph", label: t("phonesthemeSeries"), color: css("--phono-bouba") }], 100, "%");
     var maxRt = Math.max.apply(null, st.map(function (s) { return s.rt || 0; }).concat([1000]));
-    barChart($("rtChart"), st, [{ k: "rt", label: "Reaction time", color: css("--phono-size") }], Math.ceil(maxRt / 500) * 500, " ms");
+    barChart($("rtChart"), st, [{ k: "rt", label: t("rtSeries"), color: css("--phono-size") }], Math.ceil(maxRt / 500) * 500, " ms");
   }
   function barChart(cv, st, series, max, unit) {
     var f = fit(cv), c = f.ctx, w = f.w, h = f.h; c.clearRect(0, 0, w, h);
@@ -3582,7 +4114,7 @@ var QRCode = (function () {
       var bw = (gw - 20) / series.length;
       series.forEach(function (s, j) {
         var v = g[s.k], x = padL + i * gw + 10 + j * bw;
-        if (v === null) { c.fillStyle = css("--on-surface-variant"); c.font = "11px 'Google Sans Flex', sans-serif"; c.fillText("no data", x + 2, base - 6); return; }
+        if (v === null) { c.fillStyle = css("--on-surface-variant"); c.font = "11px 'Google Sans Flex', sans-serif"; c.fillText(t("noData"), x + 2, base - 6); return; }
         var bh = (base - top) * Math.min(1, v / max); c.fillStyle = s.color;
         roundRect(c, x + 2, base - bh, Math.max(4, bw - 4), Math.max(2, bh), 4); c.fill();
         c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "11px 'Google Sans Code', monospace";
@@ -3593,12 +4125,12 @@ var QRCode = (function () {
     });
   }
   $("clearBtn").addEventListener("click", function () {
-    if (!loadData().length && !memoryOnly.length) { alert("There is no local browser cache to clear."); return; }
-    if (confirm("Clear locally cached results from this browser? (Live server data is not affected.)")) { store.del(KEY); memoryOnly = []; drawExpStats(); expIntro(); }
+    if (!loadData().length && !memoryOnly.length) { alert(t("noCacheAlert")); return; }
+    if (confirm(t("clearCacheConfirm"))) { store.del(KEY); store.del(doneKey()); memoryOnly = []; drawExpStats(); expIntro(); }
   });
   $("csvBtn").addEventListener("click", function () {
     var d = allData();
-    if (!d.length) { alert("No data yet. Run the experiment first."); return; }
+    if (!d.length) { alert(t("noDataCsv")); return; }
     var q = function (v) { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
     var lines = [["Participant ID", "Date", "Age Group", "English Level", "Trial", "Task Type", "Stimulus", "Choice", "Expected Answer", "Correct (1/0)", "Reaction Time (ms)"].join(";")];
     d.forEach(function (p) { p.answers.forEach(function (a) { lines.push([p.id, p.date, p.age, p.level, a.trial, a.type, a.stimulus, a.choice, a.expected, a.correct, a.rt].map(q).join(";")); }); });
@@ -3646,8 +4178,31 @@ var QRCode = (function () {
     resizeTimer = setTimeout(function () { updateRadar(); drawCorpusChart(); drawExpStats(); renderNames(); renderQR(); }, 150);
   });
 
+  function setLang(next) {
+    lang = next === "ru" ? "ru" : "en";
+    store.set("phonolab_lang", lang);
+    applyI18nDOM();
+    updateDictCountBadge();
+    populateGenSelect();
+    updateStudio();
+    updateArena();
+    renderAtlas($("atlasFilter").value);
+    renderDictCats();
+    renderDict();
+    renderCorpus();
+    drawCorpusChart();
+    renderNames();
+    drawExpStats();
+    renderQR();
+    if (session) nextTrial();
+    else expIntro();
+  }
+  $("langBtn").addEventListener("click", function () { setLang(lang === "ru" ? "en" : "ru"); });
+  if ($("joinLangBtn")) $("joinLangBtn").addEventListener("click", function () { joinLangChosen = true; setLang(lang === "ru" ? "en" : "ru"); });
+
   /* ================= INIT ================= */
   applyTheme(isDark(), false);
+  applyI18nDOM();
   syncAdminUI();
   updateStudio(); updateArena(); renderCorpus(); expIntro();
   if (hasRemote()) {
@@ -3658,7 +4213,7 @@ var QRCode = (function () {
   }
   if (isJoinMode) {
     document.body.classList.add("join-mode");
-    $("joinSessionBannerText").textContent = "Live Experiment · Room: " + activeRoom;
+    $("joinSessionBannerText").textContent = t("liveBannerPrefix") + activeRoom;
     showTab("exp");
   }
   requestAnimationFrame(loop);
