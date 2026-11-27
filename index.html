@@ -576,7 +576,8 @@ body.join-mode .app-layout {
   gap: 10px;
 }
 body.join-mode .app-sidebar { display: none; }
-body.join-mode .exp-results-col { display: none; }
+.exp-results-col { display: flex; flex-direction: column; gap: 12px; }
+body.join-mode .exp-results-col { display: none !important; }
 body.join-mode .exp-grid { grid-template-columns: minmax(0, 1fr); }
 body.join-mode .live-projector-panel { display: none; }
 body.join-mode .exp-header-controls { display: none; }
@@ -1456,7 +1457,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <div id="expStage" class="quiz-panel"></div>
             </div>
 
-            <div class="exp-results-col" style="display:flex;flex-direction:column;gap:12px;">
+            <div class="exp-results-col">
               <div class="row-between">
                 <h3 class="lumi-headline-s" style="margin:0;">Live Results</h3>
                 <span class="lumi-code lab-subtitle" id="resultsSourceLabel" style="font-size:12px;">Local browser</span>
