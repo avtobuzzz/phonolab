@@ -5,12 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PhonoLab 2.0 — The Sound Code of English Words</title>
 <style id="lumi-tokens">
-@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Flex:ital,wght@0,300..700;1,300..700&family=Google+Sans+Code:ital,wght,MONO@0,300..700,0..1;1,300..700,0..1&family=Onest:wght@300..700&family=JetBrains+Mono:wght@400..700&display=swap');
 
 :root {
   color-scheme: light;
-  --ff-sans: 'Google Sans Flex', 'Google Sans Text', 'Google Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
-  --ff-mono: 'Google Sans Code', 'Google Sans Mono', 'Cascadia Mono', Consolas, monospace;
+  --ff-sans: 'Google Sans Flex', 'Onest', 'Google Sans Text', 'Google Sans', 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --ff-mono: 'Google Sans Code', 'JetBrains Mono', 'Google Sans Mono', 'Cascadia Mono', Consolas, monospace;
 
   --lumi-sys-spacing--xxs: 2px;
   --lumi-sys-spacing--xs: 4px;
@@ -2999,25 +2999,25 @@ var QRCode = (function () {
     }, lastT, getShapePalette(r));
 
     var tx = 595, fg = dark ? "#e0e0e0" : "#000000", mut = dark ? "rgba(255,255,255,0.58)" : "rgba(0,0,0,0.62)";
-    c.fillStyle = mut; c.font = "500 20px 'Google Sans Flex', Segoe UI, Arial, sans-serif";
+    c.fillStyle = mut; c.font = "500 20px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
     c.fillText("PHONOLAB 2.0 · SOUND PASSPORT", tx, 102);
-    c.fillStyle = fg; c.font = "500 64px 'Google Sans Flex', Segoe UI, Arial, sans-serif";
+    c.fillStyle = fg; c.font = "500 64px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
     var title = cap($("wordIn").value.trim()) || "—";
     c.fillText(title.length > 14 ? title.slice(0, 14) + "…" : title, tx, 174);
-    c.fillStyle = mut; c.font = "400 20px 'Google Sans Flex', Segoe UI, Arial, sans-serif";
+    c.fillStyle = mut; c.font = "400 20px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
     c.fillText(t("profilePrefix") + localArch(r.archetype), tx, 208);
 
     var cols = dark ? ["#ff7043", "#9dd2ff", "#d9ceff", "#ffa6d7"] : ["#e04f26", "#2575fc", "#705ec2", "#c84288"];
     METRICS.forEach(function (m, i) {
       var y = 264 + i * 68;
-      c.fillStyle = fg; c.font = "500 22px 'Google Sans Flex', Segoe UI, Arial, sans-serif"; c.fillText(metricName(m), tx, y);
-      c.font = "500 22px 'Google Sans Code', monospace"; c.fillText(String(r[m.key]), tx + 505, y);
+      c.fillStyle = fg; c.font = "500 22px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif"; c.fillText(metricName(m), tx, y);
+      c.font = "500 22px 'Google Sans Code', 'JetBrains Mono', monospace"; c.fillText(String(r[m.key]), tx + 505, y);
       c.fillStyle = dark ? "rgba(255,255,255,0.12)" : "rgba(0,0,0,0.08)"; roundRect(c, tx, y + 14, 540, 10, 5); c.fill();
       c.fillStyle = cols[i]; roundRect(c, tx, y + 14, Math.max(10, 540 * r[m.key] / 100), 10, 5); c.fill();
     });
-    c.fillStyle = fg; c.font = "italic 20px 'Google Sans Flex', Segoe UI, Arial, sans-serif";
+    c.fillStyle = fg; c.font = "italic 20px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
     wrapText(c, r.verdict, tx, 550, 545, 28);
-    c.fillStyle = mut; c.font = "17px 'Google Sans Flex', Segoe UI, Arial, sans-serif";
+    c.fillStyle = mut; c.font = "17px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
     c.fillText("Kirill Filonov · Ukhta Technical Lyceum · 2026", tx, 618);
 
     var name = "PhonoLab_" + (r.word || "word") + ".png";
@@ -3241,7 +3241,7 @@ var QRCode = (function () {
       c.fillStyle = css("--on-surface"); c.font = "11px 'Google Sans Flex', Segoe UI, sans-serif"; c.textAlign = "right";
       c.fillText(x.name, 0, 4); c.restore();
     });
-    c.fillStyle = css("--on-surface"); c.font = "500 12px 'Google Sans Flex', Segoe UI, sans-serif";
+    c.fillStyle = css("--on-surface"); c.font = "500 12px 'Google Sans Flex', 'Onest', Segoe UI, sans-serif";
     c.fillText(lang === "ru" ? "Резкость по имени (бледный = нет совп., пунктир = 50)" : "Sharpness by name (faded = no match, dashed line = 50)", pad, 13);
   }
 
@@ -4114,19 +4114,19 @@ var QRCode = (function () {
     [0, 0.5, 1].forEach(function (v) { var y = base - (base - top) * v; c.beginPath(); c.moveTo(padL, y); c.lineTo(w - 10, y); c.stroke(); c.fillText(Math.round(max * v) + (unit === " ms" ? "" : "%"), 4, y + 4); });
     series.forEach(function (s, j) {
       c.fillStyle = s.color; c.beginPath(); c.arc(padL + 6 + j * 124, 11, 4.5, 0, Math.PI * 2); c.fill();
-      c.fillStyle = css("--on-surface"); c.font = "12px 'Google Sans Flex', Segoe UI, sans-serif"; c.fillText(s.label, padL + 16 + j * 124, 15);
+      c.fillStyle = css("--on-surface"); c.font = "12px 'Google Sans Flex', 'Onest', Segoe UI, sans-serif"; c.fillText(s.label, padL + 16 + j * 124, 15);
     });
     st.forEach(function (g, i) {
       var bw = (gw - 20) / series.length;
       series.forEach(function (s, j) {
         var v = g[s.k], x = padL + i * gw + 10 + j * bw;
-        if (v === null) { c.fillStyle = css("--on-surface-variant"); c.font = "11px 'Google Sans Flex', sans-serif"; c.fillText(t("noData"), x + 2, base - 6); return; }
+        if (v === null) { c.fillStyle = css("--on-surface-variant"); c.font = "11px 'Google Sans Flex', 'Onest', sans-serif"; c.fillText(t("noData"), x + 2, base - 6); return; }
         var bh = (base - top) * Math.min(1, v / max); c.fillStyle = s.color;
         roundRect(c, x + 2, base - bh, Math.max(4, bw - 4), Math.max(2, bh), 4); c.fill();
-        c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "11px 'Google Sans Code', monospace";
+        c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "11px 'Google Sans Code', 'JetBrains Mono', monospace";
         c.fillText(v + (unit === " ms" ? "" : "%"), x + bw / 2, base - bh - 4); c.textAlign = "start";
       });
-      c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "500 11.5px 'Google Sans Flex', sans-serif";
+      c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "500 11.5px 'Google Sans Flex', 'Onest', sans-serif";
       c.fillText(g.level + " (n=" + g.n + ")", padL + i * gw + gw / 2, base + 17); c.textAlign = "start";
     });
   }
