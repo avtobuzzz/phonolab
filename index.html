@@ -650,14 +650,13 @@ body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !importa
 @media (min-width: 961px) {
   body.nav-collapsed .app-layout { grid-template-columns: 78px minmax(0, 1fr); }
   body.nav-collapsed .app-sidebar { padding: 16px 12px; align-items: center; }
-  body.nav-collapsed .sidebar-top-row { flex-direction: column; gap: 10px; }
+  body.nav-collapsed .sidebar-top-row { flex-direction: column; gap: 10px; align-items: center; }
+  body.nav-collapsed .brand-block { flex: 0 0 auto; gap: 0; padding: 0; justify-content: center; }
   body.nav-collapsed .brand-text,
   body.nav-collapsed .nav-item span,
   body.nav-collapsed #themeLabel,
   body.nav-collapsed #langLabel {
-    opacity: 0;
-    max-width: 0;
-    pointer-events: none;
+    display: none;
   }
   body.nav-collapsed .sidebar-divider,
   body.nav-collapsed .sidebar-meta {
@@ -668,8 +667,9 @@ body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !importa
     margin: 0;
     pointer-events: none;
   }
-  body.nav-collapsed .nav-item { width: 46px; padding: 0; justify-content: center; gap: 0; }
-  body.nav-collapsed .sidebar-foot .lumi-btn { width: 46px; padding: 0; gap: 0; }
+  body.nav-collapsed .nav-item { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; gap: 0; }
+  body.nav-collapsed .sidebar-foot { align-items: center; }
+  body.nav-collapsed .sidebar-foot .lumi-btn { width: 46px; height: 46px; min-height: 46px; padding: 0; justify-content: center; gap: 0; }
 }
 
 /* Projector Mode (Full-screen QR + Live Results only) */
