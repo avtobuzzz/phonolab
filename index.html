@@ -575,21 +575,76 @@ body.join-mode .app-layout {
   padding: 10px;
   gap: 10px;
 }
+body.join-mode .app-layout {
+  grid-template-columns: minmax(0, 680px);
+  justify-content: center;
+  padding: 10px;
+  gap: 10px;
+}
 body.join-mode .app-sidebar { display: none; }
 .exp-results-col { display: flex; flex-direction: column; gap: 12px; }
 body.join-mode .exp-results-col { display: none !important; }
 body.join-mode .exp-grid { grid-template-columns: minmax(0, 1fr); }
 body.join-mode .live-projector-panel { display: none; }
 body.join-mode .exp-header-controls { display: none; }
+body.join-mode .exp-main-header .lab-subtitle { display: none; }
 body.join-mode .app-footer { padding: 4px 8px 12px; font-size: 11.5px; }
 body.join-mode .lab-shell { padding: 16px; border-radius: var(--r-l); gap: 12px; }
 body.join-mode .exp-stage-box { padding: 14px !important; min-height: 0 !important; }
 
-/* Projector Mode (QR + Live Results only) */
+/* Burger / Collapsible Sidebar */
+.sidebar-top-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.burger-btn {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 38px;
+  height: 38px;
+  border-radius: 12px;
+  border: 1px solid var(--stroke-default);
+  background-color: var(--surface-dim);
+  color: var(--on-surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+.burger-btn:hover { background-color: var(--surface-container-high); border-color: var(--primary); }
+
+@media (min-width: 961px) {
+  body.nav-collapsed .app-layout { grid-template-columns: 78px minmax(0, 1fr); }
+  body.nav-collapsed .app-sidebar { padding: 16px 12px; align-items: center; }
+  body.nav-collapsed .sidebar-top-row { flex-direction: column; gap: 10px; }
+  body.nav-collapsed .brand-text,
+  body.nav-collapsed .nav-item span,
+  body.nav-collapsed .sidebar-divider,
+  body.nav-collapsed .sidebar-meta,
+  body.nav-collapsed #themeLabel { display: none; }
+  body.nav-collapsed .nav-item { width: 46px; padding: 0; justify-content: center; }
+  body.nav-collapsed .sidebar-foot .lumi-btn { width: 46px; padding: 0; }
+}
+
+/* Projector Mode (Full-screen QR + Live Results only) */
 body.projector-mode .app-layout {
-  max-width: 1440px;
+  max-width: none;
+  width: 100%;
+  min-height: 100vh;
   grid-template-columns: minmax(0, 1fr);
-  padding: 18px 24px;
+  padding: 16px 24px;
+}
+body.projector-mode .main-area { min-height: calc(100vh - 32px); }
+body.projector-mode .tab-panel.is-active { flex: 1; }
+body.projector-mode #tab-exp .lab-shell {
+  flex: 1;
+  min-height: calc(100vh - 32px);
+  padding: 24px 28px;
+  gap: 20px;
 }
 body.projector-mode .app-sidebar,
 body.projector-mode .exp-main-header,
@@ -603,23 +658,32 @@ body.projector-mode .app-footer {
 body.projector-mode .projector-bar { display: flex !important; }
 body.projector-mode .projector-qr-card { display: flex !important; }
 body.projector-mode .exp-grid {
-  grid-template-columns: 300px minmax(0, 1fr);
-  gap: 20px;
+  flex: 1;
+  grid-template-columns: 340px minmax(0, 1fr);
+  gap: 24px;
   align-items: stretch;
 }
+body.projector-mode .exp-results-col { justify-content: space-between; gap: 16px; }
 body.projector-mode .exp-charts-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 14px;
+  gap: 16px;
 }
-body.projector-mode .stat-tile b { font-size: 26px; }
+body.projector-mode .exp-charts-pair .chart-box { height: 260px !important; }
+body.projector-mode .stat-tile { padding: 14px 18px; }
+body.projector-mode .stat-tile span { font-size: 13.5px; }
+body.projector-mode .stat-tile b { font-size: 32px; }
+body.projector-mode .live-ticker { padding: 11px 16px; font-size: 14px; }
+body.projector-mode .trial-live-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
+body.projector-mode .trial-live-item { padding: 9px 11px; }
+body.projector-mode .trial-live-head { font-size: 12.5px; }
 .projector-bar {
   display: none;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding-bottom: 10px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--on-surface-low);
 }
 .projector-qr-card {
@@ -628,15 +692,15 @@ body.projector-mode .stat-tile b { font-size: 26px; }
   align-items: center;
   justify-content: center;
   text-align: center;
-  gap: 14px;
+  gap: 16px;
   background-color: var(--surface-dim);
   border-radius: var(--r-l);
-  padding: 22px 18px;
+  padding: 26px 20px;
 }
 .qr-proj-frame {
-  width: 232px;
-  height: 232px;
-  padding: 12px;
+  width: 268px;
+  height: 268px;
+  padding: 14px;
   background-color: #ffffff;
   border-radius: var(--r-l);
   border: 1px solid var(--stroke-default);
@@ -985,24 +1049,25 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 }
 .trial-live-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(118px, 1fr));
-  gap: 7px;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
 }
 .trial-live-item {
   background-color: var(--surface-dim);
   border-radius: var(--r-s);
-  padding: 7px 9px;
+  padding: 8px 10px;
   display: flex;
   flex-direction: column;
-  gap: 4px;
+  gap: 5px;
 }
 .trial-live-head {
   display: flex;
   justify-content: space-between;
   align-items: center;
-  font-size: 11.5px;
-  gap: 4px;
+  font-size: 12px;
+  gap: 6px;
 }
+.trial-live-head span { white-space: nowrap; }
 .trial-live-bar {
   height: 4px;
   border-radius: 99px;
@@ -1061,13 +1126,16 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 
 @media (max-width: 960px) {
   body.projector-mode .exp-grid,
-  body.projector-mode .exp-charts-pair { grid-template-columns: minmax(0, 1fr); }
+  body.projector-mode .exp-charts-pair,
+  body.projector-mode .trial-live-grid { grid-template-columns: minmax(0, 1fr); }
   .app-layout { grid-template-columns: minmax(0, 1fr); padding: 14px; gap: 14px; }
-  .app-sidebar { position: static; border-radius: var(--r-l); padding: 16px; gap: 12px; }
-  .side-nav { flex-direction: row; flex-wrap: wrap; gap: 6px; }
-  .nav-item { width: auto; min-height: 38px; padding: 8px 14px; font-size: 13.5px; }
+  .app-sidebar { position: static; border-radius: var(--r-l); padding: 12px 16px; gap: 0; }
+  .side-nav { display: none; flex-direction: column; gap: 6px; margin-top: 12px; }
+  .app-sidebar.is-open .side-nav { display: flex; }
+  .nav-item { width: 100%; min-height: 40px; padding: 8px 14px; font-size: 14px; }
   .sidebar-divider, .sidebar-meta { display: none; }
-  .sidebar-foot { flex-direction: row; align-items: center; justify-content: space-between; }
+  .sidebar-foot { display: none; margin-top: 10px; }
+  .app-sidebar.is-open .sidebar-foot { display: flex; flex-direction: row; align-items: center; justify-content: flex-start; }
   .sidebar-foot .lumi-btn { width: auto; }
 }
 @media (max-width: 720px) {
@@ -1098,17 +1166,22 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 <body>
 <div class="app-layout">
   <!-- ================= LEFT NAVIGATION PANEL ================= -->
-  <aside class="app-sidebar" aria-label="Laboratory navigation">
-    <div class="brand-block">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-          <path d="M12 2l2.6 5.4 5.9.9-4.3 4.2 1 5.9L12 15.6 6.8 18.4l1-5.9L3.5 8.3l5.9-.9z"/>
-        </svg>
+  <aside class="app-sidebar" id="appSidebar" aria-label="Laboratory navigation">
+    <div class="sidebar-top-row">
+      <div class="brand-block" title="PhonoLab 2.0">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2l2.6 5.4 5.9.9-4.3 4.2 1 5.9L12 15.6 6.8 18.4l1-5.9L3.5 8.3l5.9-.9z"/>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <h1>PhonoLab 2.0</h1>
+          <p>The Sound Code of English Words</p>
+        </div>
       </div>
-      <div class="brand-text">
-        <h1>PhonoLab 2.0</h1>
-        <p>The Sound Code of English Words</p>
-      </div>
+      <button type="button" class="burger-btn" id="menuToggleBtn" aria-label="Toggle menu" aria-expanded="true">
+        <svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+      </button>
     </div>
 
     <nav id="nav" class="side-nav" role="tablist" aria-label="PhonoLab modules">
@@ -1146,7 +1219,6 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
         <span id="themeIcon" style="display:inline-flex;"></span>
         <span id="themeLabel">Dark theme</span>
       </button>
-      <span class="lumi-body-s lab-subtitle" style="text-align:center;">Works 100% offline</span>
     </div>
   </aside>
 
@@ -1470,11 +1542,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <p class="lumi-body-m lab-subtitle">12 quick trials. Answer on instinct. Every tap updates live results immediately.</p>
             </div>
             <div class="row exp-header-controls">
-              <span class="live-pill" id="liveStatusPill"><span class="live-dot"></span><span id="liveStatusText">Local offline mode</span></span>
-              <button type="button" class="lumi-btn lumi-btn--small" id="adminToggleBtn" title="Presenter / Admin controls">
-                <span id="adminBtnIcon" style="display:inline-flex;"></span>
-                <span id="adminBtnLabel">Admin</span>
-              </button>
+              <span class="live-pill" id="liveStatusPill"><span class="live-dot"></span><span id="liveStatusText">Connecting...</span></span>
             </div>
           </div>
 
@@ -1510,6 +1578,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                     <span>Projector Mode</span>
                   </button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn">Full-screen QR</button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="lockAdminBtn">Lock Admin</button>
                 </div>
               </div>
               <div class="row">
@@ -1596,7 +1665,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
     </main>
 
     <footer class="app-footer">
-      PhonoLab 2.0 · Research project by Kirill Filonov · Ukhta Technical Lyceum named after G.V. Rassokhin · Ukhta, 2026 · Works 100% offline
+      PhonoLab 2.0 · Research project by Kirill Filonov · Ukhta Technical Lyceum named after G.V. Rassokhin · Ukhta, 2026
     </footer>
   </div>
 </div>
@@ -2239,7 +2308,10 @@ var QRCode = (function () {
   }
   for (var ni = 0; ni < navBtns.length; ni++) {
     (function (idx) {
-      navBtns[idx].addEventListener("click", function () { showTab(this.getAttribute("data-tab")); });
+      navBtns[idx].addEventListener("click", function () {
+        showTab(this.getAttribute("data-tab"));
+        $("appSidebar").classList.remove("is-open");
+      });
       navBtns[idx].addEventListener("keydown", function (e) {
         if (e.key !== "ArrowDown" && e.key !== "ArrowUp" && e.key !== "ArrowRight" && e.key !== "ArrowLeft") return;
         e.preventDefault();
@@ -2250,6 +2322,16 @@ var QRCode = (function () {
       });
     })(ni);
   }
+  $("menuToggleBtn").addEventListener("click", function () {
+    if (window.innerWidth <= 960) {
+      var open = $("appSidebar").classList.toggle("is-open");
+      this.setAttribute("aria-expanded", open ? "true" : "false");
+    } else {
+      var collapsed = document.body.classList.toggle("nav-collapsed");
+      this.setAttribute("aria-expanded", collapsed ? "false" : "true");
+    }
+    setTimeout(function () { updateRadar(); drawCorpusChart(); drawExpStats(); renderNames(); }, 60);
+  });
 
   /* ================= EXPANDED PHONETIC WORD DICTIONARY ================= */
   var WORD_DICTIONARY = [
@@ -2996,8 +3078,6 @@ var QRCode = (function () {
 
   function syncAdminUI() {
     var unlocked = !!adminPin;
-    $("adminBtnIcon").innerHTML = unlocked ? SVG_UNLOCK : SVG_LOCK;
-    $("adminBtnLabel").textContent = unlocked ? "Lock Admin" : "Admin";
     $("liveProjectorPanel").hidden = !unlocked;
     if (!unlocked) setProjectorMode(false);
     if (unlocked) renderQR();
@@ -3014,11 +3094,15 @@ var QRCode = (function () {
     $("adminModal").hidden = false;
     setTimeout(function () { $("adminPinInput").focus(); }, 30);
   }
-  $("adminToggleBtn").addEventListener("click", openAdminModal);
+  $("lockAdminBtn").addEventListener("click", function () {
+    adminPin = "";
+    try { sessionStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
+    syncAdminUI();
+  });
   $("adminCloseBtn").addEventListener("click", function () { $("adminModal").hidden = true; });
   $("adminModal").addEventListener("click", function (e) { if (e.target === $("adminModal")) $("adminModal").hidden = true; });
 
-  // Hidden shortcut: 5 taps on brand logo or Ctrl+Shift+A opens Admin; Esc exits Projector Mode
+  // Secret admin trigger: 5 taps on brand logo/icon or Ctrl+Shift+A
   var brandTaps = 0, brandTapTimer = null;
   document.querySelector(".brand-block").addEventListener("click", function () {
     brandTaps++;
@@ -3149,7 +3233,7 @@ var QRCode = (function () {
       }).catch(function () {});
   }
   function fetchRemoteResults(forceRedraw) {
-    if (!hasRemote()) { remoteConnected = false; setLivePill(false, "Local offline mode"); return; }
+    if (!hasRemote()) { remoteConnected = false; setLivePill(false, "Local mode"); return; }
     var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") +
       "/rest/v1/phonolab_answers?session_id=eq." + encodeURIComponent(activeRoom) +
       "&select=id,created_at,participant_id,age_group,english_level,trial_num,task_type,stimulus,choice,expected,correct,rt&order=id.asc&limit=3000";
@@ -3487,12 +3571,12 @@ var QRCode = (function () {
   }
   function barChart(cv, st, series, max, unit) {
     var f = fit(cv), c = f.ctx, w = f.w, h = f.h; c.clearRect(0, 0, w, h);
-    var padL = 44, base = h - 36, top = 26, gw = (w - padL - 10) / st.length;
+    var padL = 44, base = h - 36, top = 40, gw = (w - padL - 10) / st.length;
     c.font = "11px 'Google Sans Code', monospace"; c.strokeStyle = css("--on-surface-low"); c.fillStyle = css("--on-surface-variant");
     [0, 0.5, 1].forEach(function (v) { var y = base - (base - top) * v; c.beginPath(); c.moveTo(padL, y); c.lineTo(w - 10, y); c.stroke(); c.fillText(Math.round(max * v) + (unit === " ms" ? "" : "%"), 4, y + 4); });
     series.forEach(function (s, j) {
-      c.fillStyle = s.color; c.beginPath(); c.arc(padL + 6 + j * 116, 10, 4.5, 0, Math.PI * 2); c.fill();
-      c.fillStyle = css("--on-surface"); c.font = "12px 'Google Sans Flex', Segoe UI, sans-serif"; c.fillText(s.label, padL + 16 + j * 116, 14);
+      c.fillStyle = s.color; c.beginPath(); c.arc(padL + 6 + j * 124, 11, 4.5, 0, Math.PI * 2); c.fill();
+      c.fillStyle = css("--on-surface"); c.font = "12px 'Google Sans Flex', Segoe UI, sans-serif"; c.fillText(s.label, padL + 16 + j * 124, 15);
     });
     st.forEach(function (g, i) {
       var bw = (gw - 20) / series.length;
