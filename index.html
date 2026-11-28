@@ -588,7 +588,12 @@ body.join-mode .app-layout {
 }
 body.join-mode .app-sidebar { display: none; }
 .exp-results-col { display: flex; flex-direction: column; gap: 12px; }
+body:not(.is-admin) .exp-results-col,
 body.join-mode .exp-results-col { display: none !important; }
+body:not(.is-admin) .exp-grid {
+  grid-template-columns: minmax(0, 680px);
+  justify-content: center;
+}
 body.join-mode .exp-grid { grid-template-columns: minmax(0, 1fr); }
 body.join-mode .live-projector-panel { display: none; }
 body.join-mode .exp-header-controls { display: none; }
@@ -716,9 +721,59 @@ body.projector-mode .stat-tile { padding: 14px 18px; }
 body.projector-mode .stat-tile span { font-size: 13.5px; }
 body.projector-mode .stat-tile b { font-size: 32px; }
 body.projector-mode .live-ticker { padding: 11px 16px; font-size: 14px; }
-body.projector-mode .trial-live-grid { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px; }
-body.projector-mode .trial-live-item { padding: 9px 11px; }
-body.projector-mode .trial-live-head { font-size: 12.5px; }
+body.projector-mode .trial-live-grid { grid-template-columns: minmax(0, 1fr); }
+.show-ui-fab {
+  position: fixed;
+  top: 14px;
+  right: 16px;
+  z-index: 90;
+  display: none;
+  opacity: 0.45;
+  transition: opacity 160ms ease;
+}
+.show-ui-fab:hover { opacity: 1; }
+body.results-only .show-ui-fab { display: inline-flex; }
+body.results-only .app-layout {
+  max-width: none;
+  width: 100%;
+  min-height: 100vh;
+  grid-template-columns: minmax(0, 1fr);
+  padding: 16px 24px;
+}
+body.results-only .main-area { min-height: calc(100vh - 32px); }
+body.results-only .tab-panel.is-active { flex: 1; }
+body.results-only #tab-exp .lab-shell {
+  flex: 1;
+  min-height: calc(100vh - 32px);
+  padding: 24px 28px;
+  gap: 18px;
+}
+body.results-only .app-sidebar,
+body.results-only .exp-main-header,
+body.results-only .projector-bar,
+body.results-only .live-projector-panel,
+body.results-only .projector-qr-card,
+body.results-only .exp-stage-box,
+body.results-only .exp-actions-row,
+body.results-only .exp-csv-note,
+body.results-only .app-footer {
+  display: none !important;
+}
+body.results-only .exp-grid {
+  flex: 1;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+}
+body.results-only .exp-results-col { justify-content: space-between; gap: 16px; }
+body.results-only .exp-charts-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+body.results-only .exp-charts-pair .chart-box { height: 255px !important; }
+body.results-only .stat-tile { padding: 14px 18px; }
+body.results-only .stat-tile b { font-size: 34px; }
+body.results-only .live-ticker { padding: 11px 16px; font-size: 14px; }
 .projector-bar {
   display: none;
   flex-wrap: wrap;
@@ -1091,16 +1146,74 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
 }
 .trial-live-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+body.projector-mode .trial-live-grid,
+body.results-only .trial-live-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.trial-group-box {
+  background-color: var(--surface-dim);
+  border-radius: var(--r-m);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
   gap: 8px;
+  border: 1px solid var(--stroke-default);
+}
+.trial-group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--on-surface);
+}
+.trial-group-head .dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  display: inline-block;
+  margin-right: 6px;
+}
+.trial-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+body.projector-mode .trial-strip,
+body.results-only .trial-strip {
+  grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 .trial-live-item {
+  padding: 4px 10px;
+  border-right: 1px solid var(--on-surface-low);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+.trial-live-item:last-child { border-right: none; }
+.trial-live-item:nth-child(3n) { border-right: none; }
+body.projector-mode .trial-live-item:nth-child(3n),
+body.results-only .trial-live-item:nth-child(3n) { border-right: 1px solid var(--on-surface-low); }
+body.projector-mode .trial-live-item:last-child,
+body.results-only .trial-live-item:last-child { border-right: none; }
+.exp-extra-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+  gap: 8px;
+}
+.exp-extra-pill {
   background-color: var(--surface-dim);
   border-radius: var(--r-s);
   padding: 8px 10px;
   display: flex;
-  flex-direction: column;
-  gap: 5px;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  border-left: 2.5px solid var(--primary);
 }
 .trial-live-head {
   display: flex;
@@ -1650,9 +1763,12 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                 <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
                 <span data-i18n="resetRoom">Reset Server Room</span>
               </button>
+              <button type="button" class="lumi-btn lumi-btn--small" id="hideUiBtn" data-i18n="hideUiBtn">Hide UI (Results only)</button>
               <button type="button" class="lumi-btn lumi-btn--small" id="exitProjectorBtn" data-i18n="exitProj">Exit Projector (Esc)</button>
             </div>
           </div>
+
+          <button type="button" class="lumi-btn lumi-btn--small show-ui-fab" id="showUiBtn" data-i18n="showUiBtn">Show controls (Esc)</button>
 
           <!-- Admin-Only Live Defense Projector & Room Panel -->
           <div class="live-projector-panel" id="liveProjectorPanel" hidden>
@@ -1674,6 +1790,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y2="17" x2="12" y2="21"/></svg>
                     <span data-i18n="projModeBtn">Projector Mode</span>
                   </button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="hideUiBtn2" data-i18n="hideUiBtn">Hide UI (Results only)</button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn" data-i18n="fullQr">Full-screen QR</button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="lockAdminBtn" data-i18n="lockAdmin">Lock Admin</button>
                 </div>
@@ -1736,22 +1853,21 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <div class="exp-charts-pair">
                 <div>
                   <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;" data-i18n="accChartTitle">Accuracy by English level (%)</p>
-                  <div class="chart-box" style="height:200px;"><canvas id="accChart"></canvas></div>
+                  <div class="chart-box" style="height:210px;"><canvas id="accChart"></canvas></div>
                 </div>
 
                 <div>
                   <p class="lumi-body-s lab-subtitle" style="margin:0 0 6px;" data-i18n="rtChartTitle">Average reaction time by English level (ms)</p>
-                  <div class="chart-box" style="height:180px;"><canvas id="rtChart"></canvas></div>
+                  <div class="chart-box" style="height:210px;"><canvas id="rtChart"></canvas></div>
                 </div>
               </div>
+
+              <div class="exp-extra-strip" id="expAgeBreakdown"></div>
 
               <div class="row exp-actions-row">
                 <button type="button" class="lumi-btn lumi-btn--small" id="csvBtn">
                   <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
                   <span data-i18n="exportCsv">Export CSV</span>
-                </button>
-                <button type="button" class="lumi-btn lumi-btn--small" id="clearBtn">
-                  <span data-i18n="clearCache">Clear Local Cache</span>
                 </button>
               </div>
               <p class="lumi-body-s lab-subtitle exp-csv-note" style="margin:0;" data-i18n="csvNote">CSV uses UTF-8 with BOM and ";" separator so it opens cleanly in Microsoft Excel.</p>
@@ -2397,7 +2513,11 @@ var QRCode = (function () {
       waitHostTitle: "The test hasn't started yet",
       waitHostSub: "Waiting for the host to start this room. The Start button will appear here automatically in real time.",
       liveStartedBanner: "Test is LIVE! Pick your language to begin:",
-      waitStartedBanner: "The test hasn't started yet · Checking in real time..."
+      waitStartedBanner: "The test hasn't started yet · Checking in real time...",
+      hideUiBtn: "Hide UI (Results only)",
+      showUiBtn: "Show controls (Esc)",
+      bkGroupLabel: "Bouba–Kiki (Shapes 1–6)",
+      phGroupLabel: "Phonesthemes (Words 7–12)"
     },
     ru: {
       brandSub: "Звуковой код английских слов",
@@ -2559,7 +2679,11 @@ var QRCode = (function () {
       waitHostTitle: "Тест ещё не начат",
       waitHostSub: "Ожидаем запуска ведущим. Кнопка «Начать эксперимент» появится здесь автоматически в реальном времени.",
       liveStartedBanner: "Тест запущен! Выберите язык для начала:",
-      waitStartedBanner: "Тест ещё не начат · Проверяем в реальном времени..."
+      waitStartedBanner: "Тест ещё не начат · Проверяем в реальном времени...",
+      hideUiBtn: "Скрыть интерфейс",
+      showUiBtn: "Показать панель (Esc)",
+      bkGroupLabel: "Bouba–Kiki (Фигуры 1–6)",
+      phGroupLabel: "Фонестемы (Слова 7–12)"
     }
   };
   var lang = store.get("phonolab_lang") === "ru" ? "ru" : "en";
@@ -3707,12 +3831,22 @@ var QRCode = (function () {
   }
 
   function setProjectorMode(on) {
+    if (on) document.body.classList.remove("results-only");
     document.body.classList.toggle("projector-mode", !!on);
     if (on) { showTab("exp"); renderQR(); }
     requestAnimationFrame(function () { drawExpStats(); renderQR(); });
   }
+  function setResultsOnlyMode(on) {
+    if (on) document.body.classList.remove("projector-mode");
+    document.body.classList.toggle("results-only", !!on);
+    if (on) showTab("exp");
+    requestAnimationFrame(function () { drawExpStats(); });
+  }
   $("projectorModeBtn").addEventListener("click", function () { setProjectorMode(true); });
   $("exitProjectorBtn").addEventListener("click", function () { setProjectorMode(false); });
+  if ($("hideUiBtn")) $("hideUiBtn").addEventListener("click", function () { setResultsOnlyMode(true); });
+  if ($("hideUiBtn2")) $("hideUiBtn2").addEventListener("click", function () { setResultsOnlyMode(true); });
+  if ($("showUiBtn")) $("showUiBtn").addEventListener("click", function () { setResultsOnlyMode(false); });
   $("projResetBtn").addEventListener("click", function () { $("resetServerBtn").click(); });
 
   function syncRoomStartUI() {
@@ -3754,6 +3888,7 @@ var QRCode = (function () {
 
   function syncAdminUI() {
     var unlocked = !!adminPin;
+    document.body.classList.toggle("is-admin", unlocked);
     $("liveProjectorPanel").hidden = !unlocked;
     if (isBookletAdmin) {
       activeRoom = BOOKLET_ROOM;
@@ -3767,8 +3902,8 @@ var QRCode = (function () {
       if ($("newRoomBtn")) $("newRoomBtn").hidden = false;
       if ($("bookletRoomLockBadge")) $("bookletRoomLockBadge").hidden = true;
     }
-    if (!unlocked) setProjectorMode(false);
-    if (unlocked) renderQR();
+    if (!unlocked) { setProjectorMode(false); setResultsOnlyMode(false); }
+    if (unlocked) { renderQR(); drawExpStats(); }
     syncRoomStartUI();
   }
   function openAdminModal() {
@@ -3802,7 +3937,10 @@ var QRCode = (function () {
     if (brandTaps >= 5) { brandTaps = 0; showTab("exp"); openAdminModal(); }
   });
   window.addEventListener("keydown", function (e) {
-    if (e.key === "Escape" && document.body.classList.contains("projector-mode")) { setProjectorMode(false); }
+    if (e.key === "Escape") {
+      if (document.body.classList.contains("results-only")) setResultsOnlyMode(false);
+      else if (document.body.classList.contains("projector-mode")) setProjectorMode(false);
+    }
     if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "a") { e.preventDefault(); showTab("exp"); openAdminModal(); }
   });
 
@@ -4052,7 +4190,7 @@ var QRCode = (function () {
     pollTimer = setInterval(function () {
       if (current === "exp" && !isJoinMode) { fetchRemoteResults(false); fetchRoomState(); }
       else if (isJoinMode && !session) { fetchRoomState(); }
-    }, 1200);
+    }, 2000);
     try {
       if (ws) ws.close();
       var wsUrl = LIVE_CONFIG.supabaseUrl.replace(/^http/, "ws").replace(/\/$/, "") +
@@ -4331,7 +4469,7 @@ var QRCode = (function () {
     });
   }
   function drawExpStats() {
-    if (current !== "exp") return;
+    if (current !== "exp" || !adminPin) return;
     var d = allData(), all = []; d.forEach(function (p) { all = all.concat(p.answers); });
     var bk = all.filter(function (a) { return a.type === "Bouba-Kiki"; }), ph = all.filter(function (a) { return a.type !== "Bouba-Kiki"; });
     var pc = function (a) { return a.length ? Math.round(a.reduce(function (s, x) { return s + x.correct; }, 0) / a.length * 100) + "%" : "—"; };
@@ -4350,16 +4488,39 @@ var QRCode = (function () {
       $("liveTicker").firstElementChild.textContent = t("waitFirst");
     }
 
-    $("liveTrialBars").innerHTML = TRIALS.map(function (tr) {
-      var sub = all.filter(function (a) { return a.stimulus === tr.word; });
-      var pct = sub.length ? Math.round(sub.reduce(function (s, x) { return s + x.correct; }, 0) / sub.length * 100) : 0;
-      var col = tr.type === "Bouba-Kiki" ? "var(--phono-kiki)" : "var(--phono-bouba)";
-      return '<div class="trial-live-item">' +
-        '<div class="trial-live-head"><span style="font-weight:600;color:var(--on-surface);">' + esc(tr.word) + '</span>' +
-        '<span class="lumi-code" style="font-size:11px;color:var(--on-surface-variant);">' + (sub.length ? pct + "% (" + sub.length + ")" : "—") + '</span></div>' +
-        '<div class="trial-live-bar"><div class="trial-live-fill" style="width:' + (sub.length ? pct : 0) + '%;background:' + col + ';"></div></div>' +
-        '</div>';
-    }).join("");
+    var renderGroup = function (trials, title, dotCol, barCol) {
+      return '<div class="trial-group-box">' +
+        '<div class="trial-group-head"><span><i class="dot" style="background:' + dotCol + ';"></i>' + esc(title) + '</span>' +
+        '<span class="lumi-code lab-subtitle" style="font-size:11px;">' + trials.length + '</span></div>' +
+        '<div class="trial-strip">' +
+        trials.map(function (tr) {
+          var sub = all.filter(function (a) { return a.stimulus === tr.word; });
+          var pct = sub.length ? Math.round(sub.reduce(function (s, x) { return s + x.correct; }, 0) / sub.length * 100) : 0;
+          return '<div class="trial-live-item">' +
+            '<div class="trial-live-head"><span style="font-weight:600;color:var(--on-surface);">' + esc(tr.word) + '</span>' +
+            '<span class="lumi-code" style="font-size:11px;color:var(--on-surface-variant);">' + (sub.length ? pct + "% (" + sub.length + ")" : "—") + '</span></div>' +
+            '<div class="trial-live-bar"><div class="trial-live-fill" style="width:' + (sub.length ? pct : 0) + '%;background:' + barCol + ';"></div></div>' +
+            '</div>';
+        }).join("") +
+        '</div></div>';
+    };
+    $("liveTrialBars").innerHTML =
+      renderGroup(TRIALS.slice(0, 6), t("bkGroupLabel"), "var(--phono-kiki)", "var(--phono-kiki)") +
+      renderGroup(TRIALS.slice(6, 12), t("phGroupLabel"), "var(--phono-bouba)", "var(--phono-bouba)");
+
+    if ($("expAgeBreakdown")) {
+      var sortedRts = all.map(function (a) { return a.rt; }).sort(function (a, b) { return a - b; });
+      var medRt = sortedRts.length ? sortedRts[Math.floor(sortedRts.length / 2)] + " ms" : "—";
+      var minRt = sortedRts.length ? sortedRts[0] + " ms" : "—";
+      var agePills = AGES.map(function (ag) {
+        var cnt = d.filter(function (p) { return p.age === ag; }).length;
+        var label = lang === "ru" ? (AGE_RU[ag] || ag) : ag;
+        return '<div class="exp-extra-pill"><span class="lab-subtitle">' + esc(label) + '</span><b class="lumi-code">' + cnt + '</b></div>';
+      }).join("");
+      $("expAgeBreakdown").innerHTML = agePills +
+        '<div class="exp-extra-pill" style="border-color:var(--phono-size);"><span class="lab-subtitle">' + (lang === "ru" ? "Медиана RT" : "Median RT") + '</span><b class="lumi-code">' + medRt + '</b></div>' +
+        '<div class="exp-extra-pill" style="border-color:var(--positive);"><span class="lab-subtitle">' + (lang === "ru" ? "Мин. RT" : "Fastest RT") + '</span><b class="lumi-code">' + minRt + '</b></div>';
+    }
 
     var st = levelStats();
     barChart($("accChart"), st, [{ k: "bk", label: "Bouba–Kiki", color: css("--phono-kiki") }, { k: "ph", label: t("phonesthemeSeries"), color: css("--phono-bouba") }], 100, "%");
@@ -4369,7 +4530,7 @@ var QRCode = (function () {
   function barChart(cv, st, series, max, unit) {
     var f = fit(cv), c = f.ctx, w = f.w, h = f.h; c.clearRect(0, 0, w, h);
     var padL = 44, base = h - 36, top = 40, gw = (w - padL - 10) / st.length;
-    c.font = "11px 'Google Sans Code', monospace"; c.strokeStyle = css("--on-surface-low"); c.fillStyle = css("--on-surface-variant");
+    c.font = "11px 'Google Sans Code', 'JetBrains Mono', monospace"; c.strokeStyle = css("--on-surface-low"); c.fillStyle = css("--on-surface-variant");
     [0, 0.5, 1].forEach(function (v) { var y = base - (base - top) * v; c.beginPath(); c.moveTo(padL, y); c.lineTo(w - 10, y); c.stroke(); c.fillText(Math.round(max * v) + (unit === " ms" ? "" : "%"), 4, y + 4); });
     series.forEach(function (s, j) {
       c.fillStyle = s.color; c.beginPath(); c.arc(padL + 6 + j * 124, 11, 4.5, 0, Math.PI * 2); c.fill();
@@ -4379,21 +4540,26 @@ var QRCode = (function () {
       var bw = (gw - 20) / series.length;
       series.forEach(function (s, j) {
         var v = g[s.k], x = padL + i * gw + 10 + j * bw;
-        if (v === null) { c.fillStyle = css("--on-surface-variant"); c.font = "11px 'Google Sans Flex', 'Onest', sans-serif"; c.fillText(t("noData"), x + 2, base - 6); return; }
+        if (v === null) {
+          c.fillStyle = css("--on-surface-variant");
+          c.textAlign = "center";
+          c.font = "11px 'Google Sans Flex', 'Onest', sans-serif";
+          c.fillText(t("noData"), x + bw / 2, base - 10);
+          c.textAlign = "start";
+          return;
+        }
         var bh = (base - top) * Math.min(1, v / max); c.fillStyle = s.color;
-        roundRect(c, x + 2, base - bh, Math.max(4, bw - 4), Math.max(2, bh), 4); c.fill();
+        var barW = Math.min(54, Math.max(6, bw - 6)), bx = x + (bw - barW) / 2;
+        roundRect(c, bx, base - bh, barW, Math.max(2, bh), 5); c.fill();
         c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "11px 'Google Sans Code', 'JetBrains Mono', monospace";
-        c.fillText(v + (unit === " ms" ? "" : "%"), x + bw / 2, base - bh - 4); c.textAlign = "start";
+        c.fillText(v + (unit === " ms" ? "" : "%"), x + bw / 2, base - bh - 5); c.textAlign = "start";
       });
       c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "500 11.5px 'Google Sans Flex', 'Onest', sans-serif";
       c.fillText(g.level + " (n=" + g.n + ")", padL + i * gw + gw / 2, base + 17); c.textAlign = "start";
     });
   }
-  $("clearBtn").addEventListener("click", function () {
-    if (!loadData().length && !memoryOnly.length) { alert(t("noCacheAlert")); return; }
-    if (confirm(t("clearCacheConfirm"))) { store.del(KEY); store.del(doneKey()); memoryOnly = []; drawExpStats(); expIntro(); }
-  });
   $("csvBtn").addEventListener("click", function () {
+    if (!adminPin) return;
     var d = allData();
     if (!d.length) { alert(t("noDataCsv")); return; }
     var q = function (v) { v = String(v); return /[;"\n]/.test(v) ? '"' + v.replace(/"/g, '""') + '"' : v; };
