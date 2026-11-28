@@ -4538,22 +4538,31 @@ var QRCode = (function () {
     });
     st.forEach(function (g, i) {
       var bw = (gw - 20) / series.length;
-      series.forEach(function (s, j) {
-        var v = g[s.k], x = padL + i * gw + 10 + j * bw;
-        if (v === null) {
-          c.fillStyle = css("--on-surface-variant");
-          c.textAlign = "center";
-          c.font = "11px 'Google Sans Flex', 'Onest', sans-serif";
-          c.fillText(t("noData"), x + bw / 2, base - 10);
-          c.textAlign = "start";
-          return;
-        }
-        var bh = (base - top) * Math.min(1, v / max); c.fillStyle = s.color;
-        var barW = Math.min(54, Math.max(6, bw - 6)), bx = x + (bw - barW) / 2;
-        roundRect(c, bx, base - bh, barW, Math.max(2, bh), 5); c.fill();
-        c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "11px 'Google Sans Code', 'JetBrains Mono', monospace";
-        c.fillText(v + (unit === " ms" ? "" : "%"), x + bw / 2, base - bh - 5); c.textAlign = "start";
-      });
+      var allNull = series.every(function (s) { return g[s.k] === null; });
+      if (allNull) {
+        c.fillStyle = css("--on-surface-variant");
+        c.textAlign = "center";
+        c.font = "11px 'Google Sans Flex', 'Onest', sans-serif";
+        c.fillText(t("noData"), padL + i * gw + gw / 2, base - 10);
+        c.textAlign = "start";
+      } else {
+        series.forEach(function (s, j) {
+          var v = g[s.k], x = padL + i * gw + 10 + j * bw;
+          if (v === null) {
+            c.fillStyle = css("--on-surface-variant");
+            c.textAlign = "center";
+            c.font = "11px 'Google Sans Flex', 'Onest', sans-serif";
+            c.fillText("—", x + bw / 2, base - 10);
+            c.textAlign = "start";
+            return;
+          }
+          var bh = (base - top) * Math.min(1, v / max); c.fillStyle = s.color;
+          var barW = Math.min(54, Math.max(6, bw - 6)), bx = x + (bw - barW) / 2;
+          roundRect(c, bx, base - bh, barW, Math.max(2, bh), 5); c.fill();
+          c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "11px 'Google Sans Code', 'JetBrains Mono', monospace";
+          c.fillText(v + (unit === " ms" ? "" : "%"), x + bw / 2, base - bh - 5); c.textAlign = "start";
+        });
+      }
       c.fillStyle = css("--on-surface"); c.textAlign = "center"; c.font = "500 11.5px 'Google Sans Flex', 'Onest', sans-serif";
       c.fillText(g.level + " (n=" + g.n + ")", padL + i * gw + gw / 2, base + 17); c.textAlign = "start";
     });
