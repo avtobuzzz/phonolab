@@ -1642,6 +1642,10 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
               <span class="live-pill is-online" id="projLivePill"><span class="live-dot"></span><span id="projStatusText">Room: defense-2026</span></span>
             </div>
             <div class="row">
+              <span class="live-pill" id="projRoomStatePill"><span class="live-dot"></span><span id="projRoomStateText">Waiting to start</span></span>
+              <button type="button" class="lumi-btn lumi-btn--small lumi-btn--accent" id="projToggleStartBtn">
+                <span id="projToggleStartLabel" data-i18n="startTestBtn">Start Test</span>
+              </button>
               <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="projResetBtn">
                 <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
                 <span data-i18n="resetRoom">Reset Server Room</span>
@@ -1663,8 +1667,11 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                   <span class="lumi-chip is-active" id="bookletRoomLockBadge" style="margin-top:6px;min-height:24px;font-size:11.5px;" hidden data-i18n="bookletBadge">Permanent Booklet QR · Link locked</span>
                 </div>
                 <div class="row">
-                  <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="projectorModeBtn">
-                    <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                  <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="toggleTestStartBtn">
+                    <span id="toggleTestStartLabel" data-i18n="startTestBtn">Start Test</span>
+                  </button>
+                  <button type="button" class="lumi-btn lumi-btn--small" id="projectorModeBtn">
+                    <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y2="17" x2="12" y2="21"/></svg>
                     <span data-i18n="projModeBtn">Projector Mode</span>
                   </button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="bigQrBtn" data-i18n="fullQr">Full-screen QR</button>
@@ -2382,7 +2389,15 @@ var QRCode = (function () {
       resetConfirm2: '" for everyone? This cannot be undone.',
       resetErr: "Reset failed. Check connection or Admin PIN.",
       bookletBadge: "Permanent QR · Link locked",
-      bookletResetHint: "To reset live-test with PIN 7391 on Supabase, run the SQL snippet in Supabase SQL Editor."
+      bookletResetHint: "To reset live-test with PIN 7391 on Supabase, run the SQL snippet in Supabase SQL Editor.",
+      startTestBtn: "Start Test for Participants",
+      pauseTestBtn: "Pause Test",
+      roomWaitBadge: "Test not started yet",
+      roomLiveBadge: "Test is LIVE",
+      waitHostTitle: "The test hasn't started yet",
+      waitHostSub: "Waiting for the host to start this room. The Start button will appear here automatically in real time.",
+      liveStartedBanner: "Test is LIVE! Pick your language to begin:",
+      waitStartedBanner: "The test hasn't started yet · Checking in real time..."
     },
     ru: {
       brandSub: "Звуковой код английских слов",
@@ -2536,7 +2551,15 @@ var QRCode = (function () {
       resetConfirm2: '» для всех участников? Это действие нельзя отменить.',
       resetErr: "Не удалось сбросить комнату. Проверьте интернет или PIN.",
       bookletBadge: "Постоянный QR · Ссылка закреплена",
-      bookletResetHint: "Чтобы сбрасывать комнату live-test по PIN 7391 на сервере, выполните SQL-сниппет в Supabase SQL Editor."
+      bookletResetHint: "Чтобы сбрасывать комнату live-test по PIN 7391 на сервере, выполните SQL-сниппет в Supabase SQL Editor.",
+      startTestBtn: "Запустить тест для всех",
+      pauseTestBtn: "Остановить тест",
+      roomWaitBadge: "Тест ещё не начат",
+      roomLiveBadge: "Тест запущен",
+      waitHostTitle: "Тест ещё не начат",
+      waitHostSub: "Ожидаем запуска ведущим. Кнопка «Начать эксперимент» появится здесь автоматически в реальном времени.",
+      liveStartedBanner: "Тест запущен! Выберите язык для начала:",
+      waitStartedBanner: "Тест ещё не начат · Проверяем в реальном времени..."
     }
   };
   var lang = store.get("phonolab_lang") === "ru" ? "ru" : "en";
@@ -2556,6 +2579,7 @@ var QRCode = (function () {
     if ($("copyJoinLabel")) $("copyJoinLabel").textContent = t("copyLink");
     if ($("joinLangBtn")) $("joinLangBtn").textContent = lang === "ru" ? "EN" : "RU";
     if ($("joinSessionBannerText")) $("joinSessionBannerText").textContent = t("liveBannerPrefix") + activeRoom;
+    if (typeof syncRoomStartUI === "function") syncRoomStartUI();
   }
 
   var PH_MEANING_RU = {
@@ -3641,6 +3665,7 @@ var QRCode = (function () {
   var explicitRoom = (urlParams.get("join") || urlParams.get("room") || "").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32);
   var activeRoom = explicitRoom || LIVE_CONFIG.defaultSession || "defense-2026";
   var isJoinMode = urlParams.has("join");
+  var roomStarted = !isJoinMode;
   if ($("sessionInput")) $("sessionInput").value = activeRoom;
 
   function hasRemote() {
@@ -3690,6 +3715,43 @@ var QRCode = (function () {
   $("exitProjectorBtn").addEventListener("click", function () { setProjectorMode(false); });
   $("projResetBtn").addEventListener("click", function () { $("resetServerBtn").click(); });
 
+  function syncRoomStartUI() {
+    var btn = $("toggleTestStartBtn"), lbl = $("toggleTestStartLabel");
+    var pbtn = $("projToggleStartBtn"), plbl = $("projToggleStartLabel");
+    var pill = $("projRoomStatePill"), ptxt = $("projRoomStateText");
+    if (lbl) lbl.textContent = roomStarted ? t("pauseTestBtn") : t("startTestBtn");
+    if (plbl) plbl.textContent = roomStarted ? t("pauseTestBtn") : t("startTestBtn");
+    if (btn) btn.classList.toggle("lumi-btn--accent", !roomStarted);
+    if (pbtn) pbtn.classList.toggle("lumi-btn--accent", !roomStarted);
+    if (pill) pill.classList.toggle("is-online", !!roomStarted);
+    if (ptxt) ptxt.textContent = roomStarted ? t("roomLiveBadge") : t("roomWaitBadge");
+  }
+  function toggleRoomStarted() {
+    if (!adminPin || !hasRemote()) return;
+    var nextFlag = !roomStarted;
+    if ($("toggleTestStartBtn")) $("toggleTestStartBtn").disabled = true;
+    if ($("projToggleStartBtn")) $("projToggleStartBtn").disabled = true;
+    callRpc("admin_set_room_started", { pin_input: adminPin, target_session: activeRoom, started_flag: nextFlag })
+      .then(function (ok) {
+        if ($("toggleTestStartBtn")) $("toggleTestStartBtn").disabled = false;
+        if ($("projToggleStartBtn")) $("projToggleStartBtn").disabled = false;
+        if (ok === true) {
+          roomStarted = nextFlag;
+          syncRoomStartUI();
+          if (!session) expIntro();
+        } else {
+          alert(t("resetErr"));
+        }
+      })
+      .catch(function () {
+        if ($("toggleTestStartBtn")) $("toggleTestStartBtn").disabled = false;
+        if ($("projToggleStartBtn")) $("projToggleStartBtn").disabled = false;
+        alert(t("serverUnreach"));
+      });
+  }
+  if ($("toggleTestStartBtn")) $("toggleTestStartBtn").addEventListener("click", toggleRoomStarted);
+  if ($("projToggleStartBtn")) $("projToggleStartBtn").addEventListener("click", toggleRoomStarted);
+
   function syncAdminUI() {
     var unlocked = !!adminPin;
     $("liveProjectorPanel").hidden = !unlocked;
@@ -3707,6 +3769,7 @@ var QRCode = (function () {
     }
     if (!unlocked) setProjectorMode(false);
     if (unlocked) renderQR();
+    syncRoomStartUI();
   }
   function openAdminModal() {
     if (adminPin) {
@@ -3759,7 +3822,7 @@ var QRCode = (function () {
       try { sessionStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
       $("adminModal").hidden = true;
       syncAdminUI();
-      if (hasRemote()) fetchRemoteResults(true);
+      if (hasRemote()) { fetchRoomState(); fetchRemoteResults(true); }
       return;
     }
     $("adminSubmitBtn").disabled = true;
@@ -3773,6 +3836,7 @@ var QRCode = (function () {
           try { sessionStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
           $("adminModal").hidden = true;
           syncAdminUI();
+          if (hasRemote()) fetchRoomState();
         } else {
           $("adminPinError").textContent = t("wrongPin");
           $("adminPinError").hidden = false;
@@ -3798,6 +3862,7 @@ var QRCode = (function () {
         $("sessionInput").value = activeRoom;
         lastRemoteSig = "";
         renderQR();
+        fetchRoomState();
         fetchRemoteResults(true);
       })
       .catch(function () {
@@ -3967,12 +4032,27 @@ var QRCode = (function () {
       })
     }).then(function (r) { return r.ok; }).catch(function () { return false; });
   }
+  function fetchRoomState() {
+    if (!hasRemote()) return Promise.resolve();
+    var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") +
+      "/rest/v1/phonolab_room_state?room_id=eq." + encodeURIComponent(activeRoom) + "&select=is_started";
+    return fetch(endpoint, { headers: sbHeaders() })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) {
+        var nextStarted = !!(rows && rows[0] && rows[0].is_started);
+        var changed = nextStarted !== roomStarted;
+        roomStarted = nextStarted;
+        syncRoomStartUI();
+        if (changed && !session && current === "exp") expIntro();
+      }).catch(function () {});
+  }
   function connectRealtime() {
     if (!hasRemote()) return;
     if (pollTimer) clearInterval(pollTimer);
     pollTimer = setInterval(function () {
-      if (current === "exp" && !isJoinMode) fetchRemoteResults(false);
-    }, 1500);
+      if (current === "exp" && !isJoinMode) { fetchRemoteResults(false); fetchRoomState(); }
+      else if (isJoinMode && !session) { fetchRoomState(); }
+    }, 1200);
     try {
       if (ws) ws.close();
       var wsUrl = LIVE_CONFIG.supabaseUrl.replace(/^http/, "ws").replace(/\/$/, "") +
@@ -3995,6 +4075,15 @@ var QRCode = (function () {
           payload: { config: { postgres_changes: [{ event: "UPDATE", schema: "public", table: "phonolab_settings" }] } },
           ref: "2"
         }));
+        ws.send(JSON.stringify({
+          topic: "realtime:public:phonolab_room_state",
+          event: "phx_join",
+          payload: { config: { postgres_changes: [
+            { event: "INSERT", schema: "public", table: "phonolab_room_state" },
+            { event: "UPDATE", schema: "public", table: "phonolab_room_state" }
+          ] } },
+          ref: "3"
+        }));
         hb = setInterval(function () {
           if (ws && ws.readyState === 1) ws.send(JSON.stringify({ topic: "phoenix", event: "heartbeat", payload: {}, ref: "hb" }));
         }, 25000);
@@ -4003,8 +4092,11 @@ var QRCode = (function () {
         try {
           var msg = JSON.parse(ev.data);
           if (msg.event === "postgres_changes") {
-            if (msg.payload && msg.payload.data && msg.payload.data.table === "phonolab_settings") {
-              syncActiveRoomSetting().then(function () { fetchRemoteResults(true); });
+            var tbl = msg.payload && msg.payload.data && msg.payload.data.table;
+            if (tbl === "phonolab_settings") {
+              syncActiveRoomSetting().then(function () { fetchRoomState(); fetchRemoteResults(true); });
+            } else if (tbl === "phonolab_room_state") {
+              fetchRoomState();
             } else {
               fetchRemoteResults(false);
             }
@@ -4044,10 +4136,16 @@ var QRCode = (function () {
     }
 
     if (isJoinMode && !joinLangChosen) {
+      var stText = roomStarted
+        ? "Тест запущен! Выберите язык / Test is LIVE! Choose language"
+        : "Тест ещё не начат · Ожидание ведущего... / Test hasn't started yet...";
       $("expStage").innerHTML =
         '<div class="quiz-prompt-box">' +
         '<p class="lumi-headline-s" style="margin:0;">Выберите язык / Choose your language</p>' +
         '<p class="lumi-body-s lab-subtitle" style="margin:4px 0 0;">На каком языке вам удобнее пройти тест?</p>' +
+        '<div style="margin-top:10px;display:flex;justify-content:center;">' +
+        '<span class="live-pill' + (roomStarted ? ' is-online' : '') + '"><span class="live-dot"></span><span>' + esc(stText) + '</span></span>' +
+        '</div>' +
         '</div>' +
         '<div class="quiz-choices is-text" style="width:100%;max-width:420px;">' +
         '<button type="button" class="quiz-shape-btn" id="pickRuBtn" style="text-align:center;font-weight:600;font-size:16px;">Русский</button>' +
@@ -4065,6 +4163,14 @@ var QRCode = (function () {
     }
 
     var n = allData().length;
+    var canStartNow = !isJoinMode || roomStarted;
+    var actionHtml = canStartNow
+      ? ('<button type="button" class="lumi-btn lumi-btn--accent" id="startBtn" style="width:100%;max-width:320px;min-height:48px;font-size:15.5px;">' + SVG.play + '<span>' + esc(t("startExp")) + '</span></button>')
+      : ('<div class="surface-box" style="width:100%;max-width:420px;text-align:center;gap:6px;padding:14px 16px;">' +
+        '<div class="row" style="justify-content:center;"><span class="live-pill"><span class="live-dot"></span><span>' + esc(t("waitHostTitle")) + '</span></span></div>' +
+        '<p class="lumi-body-s lab-subtitle" style="margin:0;">' + esc(t("waitHostSub")) + '</p>' +
+        '</div>');
+
     $("expStage").innerHTML =
       '<div class="quiz-prompt-box">' +
       '<p class="lumi-headline-s">' + esc(t("beforeStart")) + '</p>' +
@@ -4082,7 +4188,7 @@ var QRCode = (function () {
       }).join("") + '</div></div>' +
       '</div>' +
       '<div style="display:flex;flex-direction:column;align-items:center;gap:8px;width:100%;">' +
-      '<button type="button" class="lumi-btn lumi-btn--accent" id="startBtn" style="width:100%;max-width:320px;min-height:48px;font-size:15.5px;">' + SVG.play + '<span>' + esc(t("startExp")) + '</span></button>' +
+      actionHtml +
       '<span class="lumi-body-s lab-subtitle">' + esc(t("participantsInRoom")) + ' <b class="lumi-code" id="introCountBadge">' + n + '</b></span>' +
       '</div>';
     $("ageChips").addEventListener("click", function (e) {
@@ -4095,14 +4201,16 @@ var QRCode = (function () {
       selectedLevel = b.getAttribute("data-lvl");
       $("lvlChips").querySelectorAll(".lumi-chip").forEach(function (c) { c.classList.toggle("is-active", c === b); });
     });
-    $("startBtn").addEventListener("click", function () {
-      var rand = Math.random().toString(36).slice(2, 6).toUpperCase();
-      session = {
-        id: "P" + String(allData().length + 1).padStart(3, "0") + "-" + Date.now().toString(36).toUpperCase() + rand,
-        date: localStamp(), age: selectedAge, level: selectedLevel, answers: [], i: 0, t0: 0
-      };
-      nextTrial();
-    });
+    if ($("startBtn")) {
+      $("startBtn").addEventListener("click", function () {
+        var rand = Math.random().toString(36).slice(2, 6).toUpperCase();
+        session = {
+          id: "P" + String(allData().length + 1).padStart(3, "0") + "-" + Date.now().toString(36).toUpperCase() + rand,
+          date: localStamp(), age: selectedAge, level: selectedLevel, answers: [], i: 0, t0: 0
+        };
+        nextTrial();
+      });
+    }
   }
   function nextTrial() {
     if (session.i >= TRIALS.length) return finish();
@@ -4364,6 +4472,7 @@ var QRCode = (function () {
   updateStudio(); updateArena(); renderCorpus(); expIntro();
   if (hasRemote()) {
     syncActiveRoomSetting().then(function () {
+      fetchRoomState();
       fetchRemoteResults(true);
       connectRealtime();
     });
