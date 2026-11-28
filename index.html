@@ -2381,8 +2381,8 @@ var QRCode = (function () {
       resetConfirm1: 'Delete ALL live server results in room "',
       resetConfirm2: '" for everyone? This cannot be undone.',
       resetErr: "Reset failed. Check connection or Admin PIN.",
-      bookletBadge: "Permanent Booklet QR · Link locked",
-      bookletResetHint: "To reset booklet-2026 with PIN 7391 on Supabase, run the booklet SQL snippet in Supabase SQL Editor."
+      bookletBadge: "Permanent QR · Link locked",
+      bookletResetHint: "To reset live-test with PIN 7391 on Supabase, run the SQL snippet in Supabase SQL Editor."
     },
     ru: {
       brandSub: "Звуковой код английских слов",
@@ -2535,8 +2535,8 @@ var QRCode = (function () {
       resetConfirm1: 'Удалить ВСЕ результаты на сервере в комнате «',
       resetConfirm2: '» для всех участников? Это действие нельзя отменить.',
       resetErr: "Не удалось сбросить комнату. Проверьте интернет или PIN.",
-      bookletBadge: "Постоянный QR буклета · Ссылка закреплена",
-      bookletResetHint: "Чтобы сбрасывать комнату booklet-2026 по PIN 7391 на сервере, выполните SQL-сниппет в Supabase SQL Editor."
+      bookletBadge: "Постоянный QR · Ссылка закреплена",
+      bookletResetHint: "Чтобы сбрасывать комнату live-test по PIN 7391 на сервере, выполните SQL-сниппет в Supabase SQL Editor."
     }
   };
   var lang = store.get("phonolab_lang") === "ru" ? "ru" : "en";
@@ -3625,7 +3625,7 @@ var QRCode = (function () {
   function doneKey() { return "phonolab_done_" + activeRoom; }
   function isRoomCompleted() { return !adminPin && store.get(doneKey()) === "1"; }
   var ADMIN_PIN_KEY = "phonolab_admin_pin";
-  var BOOKLET_ROOM = "booklet-2026";
+  var BOOKLET_ROOM = "live-test";
   var BOOKLET_PIN = "7391";
   var adminPin = "";
   var isBookletAdmin = false;
