@@ -1660,6 +1660,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                 <div>
                   <h3 class="lumi-headline-s" style="margin:0;" data-i18n="adminRoomTitle">Admin Live Room</h3>
                   <p class="lumi-body-s lab-subtitle" style="margin:2px 0 0;" data-i18n="adminRoomSub">Create or switch room, open Projector View, or reset server results.</p>
+                  <span class="lumi-chip is-active" id="bookletRoomLockBadge" style="margin-top:6px;min-height:24px;font-size:11.5px;" hidden data-i18n="bookletBadge">Permanent Booklet QR · Link locked</span>
                 </div>
                 <div class="row">
                   <button type="button" class="lumi-btn lumi-btn--accent lumi-btn--small" id="projectorModeBtn">
@@ -1680,7 +1681,7 @@ button, .lumi-btn, .lumi-chip, .quiz-shape-btn, .nav-item, .dict-card, .namecard
                   <button type="button" class="lumi-btn lumi-btn--small" id="newRoomBtn" data-i18n="newRoom">New room</button>
                   <button type="button" class="lumi-btn lumi-btn--small" id="copyJoinBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
-                    <span id="copyJoinLabel">Copy link</span>
+                    <span id="copyJoinLabel" data-i18n="copyLink">Copy link</span>
                   </button>
                   <button type="button" class="lumi-btn lumi-btn--small lumi-btn--danger" id="resetServerBtn">
                     <svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/></svg>
@@ -2375,7 +2376,13 @@ var QRCode = (function () {
       typeHigh: "high",
       typeLow: "low",
       typeNeutral: "neutral",
-      typeSilent: "silent"
+      typeSilent: "silent",
+      pubRoomErr: "Could not publish room. Check connection or Admin PIN.",
+      resetConfirm1: 'Delete ALL live server results in room "',
+      resetConfirm2: '" for everyone? This cannot be undone.',
+      resetErr: "Reset failed. Check connection or Admin PIN.",
+      bookletBadge: "Permanent Booklet QR · Link locked",
+      bookletResetHint: "To reset booklet-2026 with PIN 7391 on Supabase, run the booklet SQL snippet in Supabase SQL Editor."
     },
     ru: {
       brandSub: "Звуковой код английских слов",
@@ -2523,7 +2530,13 @@ var QRCode = (function () {
       typeHigh: "выс.",
       typeLow: "низк.",
       typeNeutral: "нейтр.",
-      typeSilent: "немая"
+      typeSilent: "немая",
+      pubRoomErr: "Не удалось опубликовать комнату. Проверьте интернет или PIN.",
+      resetConfirm1: 'Удалить ВСЕ результаты на сервере в комнате «',
+      resetConfirm2: '» для всех участников? Это действие нельзя отменить.',
+      resetErr: "Не удалось сбросить комнату. Проверьте интернет или PIN.",
+      bookletBadge: "Постоянный QR буклета · Ссылка закреплена",
+      bookletResetHint: "Чтобы сбрасывать комнату booklet-2026 по PIN 7391 на сервере, выполните SQL-сниппет в Supabase SQL Editor."
     }
   };
   var lang = store.get("phonolab_lang") === "ru" ? "ru" : "en";
@@ -2540,6 +2553,7 @@ var QRCode = (function () {
     });
     if ($("themeLabel")) $("themeLabel").textContent = isDark() ? t("lightTheme") : t("darkTheme");
     if ($("langLabel")) $("langLabel").textContent = t("langBtnLabel");
+    if ($("copyJoinLabel")) $("copyJoinLabel").textContent = t("copyLink");
     if ($("joinLangBtn")) $("joinLangBtn").textContent = lang === "ru" ? "EN" : "RU";
     if ($("joinSessionBannerText")) $("joinSessionBannerText").textContent = t("liveBannerPrefix") + activeRoom;
   }
@@ -2552,7 +2566,7 @@ var QRCode = (function () {
     "fl": "быстрое, лёгкое движение",
     "cr": "треск, излом, сгибание",
     "sp": "разбрызгивание, вращение",
-    "sw": "широкий взмах, качание",
+    "tw": "мелкие повороты, лёгкий свет",
     "gr": "тяжёлое, грубое, ворчание",
     "ump": "тяжёлое, округлое, неуклюжее"
   };
@@ -2795,81 +2809,156 @@ var QRCode = (function () {
 
   /* ================= EXPANDED PHONETIC WORD DICTIONARY ================= */
   var WORD_DICTIONARY = [
-    ["Kiki", "Classic", "Sharp iconic test word"], ["Bouba", "Classic", "Soft iconic test word"],
-    ["Takete", "Classic", "Köhler sharp test word"], ["Maluma", "Classic", "Köhler round test word"],
-    ["Zitik", "Classic", "Sharp spiky pseudoword"], ["Lomba", "Classic", "Heavy round pseudoword"],
-    ["Kaliki", "Classic", "Rapid bright staccato"], ["Moomoo", "Classic", "Deep smooth resonance"],
-    ["Kikiri", "Classic", "Crisp high-frequency peaks"], ["Boubama", "Classic", "Soft open-vowel flow"],
-    ["Mil", "Classic", "Sapir small vowel test word"], ["Mal", "Classic", "Sapir large vowel test word"],
-    ["Spike", "Sharp · Kiki", "Pointed metallic edge"], ["Spark", "Sharp · Kiki", "Bright explosive flash"],
-    ["Zipper", "Sharp · Kiki", "Fast buzzing friction"], ["Crackle", "Sharp · Kiki", "Dry snapping sound"],
-    ["Ticket", "Sharp · Kiki", "Crisp short plosives"], ["Razor", "Sharp · Kiki", "Cutting narrow blade"],
-    ["Cactus", "Sharp · Kiki", "Prickly desert silhouette"], ["Quartz", "Sharp · Kiki", "Crystalline hard edge"],
-    ["Staccato", "Sharp · Kiki", "Detached rhythmic beats"], ["Skitter", "Sharp · Kiki", "Quick light footsteps"],
-    ["Pickaxe", "Sharp · Kiki", "Heavy pointed strike"], ["Pixel", "Sharp · Kiki", "Tiny sharp grid unit"],
-    ["Tackle", "Sharp · Kiki", "Sudden hard impact"], ["Click", "Sharp · Kiki", "Instant crisp snap"],
-    ["Snicker", "Sharp · Kiki", "Sharp nasal laugh"], ["Kestrel", "Sharp · Kiki", "Swift agile falcon"],
-    ["Zest", "Sharp · Kiki", "Bright citrus tang"], ["Shatter", "Sharp · Kiki", "Violent glassy break"],
-    ["Squeak", "Sharp · Kiki", "High tight squeal"], ["Thwack", "Sharp · Kiki", "Flat sharp slap"],
-    ["Kite", "Sharp · Kiki", "Light angled flyer"], ["Spikelet", "Sharp · Kiki", "Tiny jagged tip"],
-    ["Chisel", "Sharp · Kiki", "Carving steel tool"], ["Crunch", "Sharp · Kiki", "Brittle noisy bite"],
-    ["Sketch", "Sharp · Kiki", "Quick angular drawing"], ["Switch", "Sharp · Kiki", "Crisp snapping toggle"],
-    ["Velvet", "Soft · Bouba", "Plush gentle texture"], ["Lullaby", "Soft · Bouba", "Soothing warm melody"],
-    ["Mellow", "Soft · Bouba", "Smooth relaxed tone"], ["Pillow", "Soft · Bouba", "Soft rounded cushion"],
-    ["Willow", "Soft · Bouba", "Flowing weeping tree"], ["Lagoon", "Soft · Bouba", "Calm deep water"],
-    ["Balloon", "Soft · Bouba", "Round floating sphere"], ["Murmur", "Soft · Bouba", "Low gentle hum"],
-    ["Woollen", "Soft · Bouba", "Warm soft fabric"], ["Slumber", "Soft · Bouba", "Deep peaceful sleep"],
-    ["Vanilla", "Soft · Bouba", "Sweet creamy aroma"], ["Blossom", "Soft · Bouba", "Soft opening flower"],
-    ["Meadow", "Soft · Bouba", "Open rolling field"], ["Noodle", "Soft · Bouba", "Curved soft ribbon"],
-    ["Bamboo", "Soft · Bouba", "Smooth hollow stem"], ["Bubble", "Soft · Bouba", "Round airy sphere"],
-    ["Marble", "Soft · Bouba", "Polished smooth stone"], ["Rumble", "Soft · Bouba", "Low rolling thunder"],
-    ["Wobble", "Soft · Bouba", "Unsteady soft sway"], ["Mumble", "Soft · Bouba", "Muted soft speech"],
-    ["Cuddle", "Soft · Bouba", "Warm gentle embrace"], ["Plum", "Soft · Bouba", "Round juicy fruit"],
-    ["Moonbeam", "Soft · Bouba", "Soft silver light"], ["Hollow", "Soft · Bouba", "Deep resonant space"],
-    ["Mallow", "Soft · Bouba", "Spongy soft sweet"], ["Loom", "Soft · Bouba", "Deep steady frame"],
-    ["Tiny", "Tiny & Bright", "Small high-front vowel"], ["Teeny", "Tiny & Bright", "Even smaller bright form"],
-    ["Wee", "Tiny & Bright", "Minimal high-vowel word"], ["Mini", "Tiny & Bright", "Compact light object"],
-    ["Pebble", "Tiny & Bright", "Small smooth stone"], ["Bitty", "Tiny & Bright", "Short crisp miniature"],
-    ["Twinkle", "Tiny & Bright", "Tiny pulsing starlight"], ["Glitter", "Tiny & Bright", "Fine bright sparkles"],
-    ["Flicker", "Tiny & Bright", "Quick wavering flame"], ["Chirp", "Tiny & Bright", "High small bird call"],
-    ["Pipsqueak", "Tiny & Bright", "Tiny high-pitched voice"], ["Pip", "Tiny & Bright", "Small crisp seed"],
-    ["Shimmer", "Tiny & Bright", "Soft dancing light"], ["Glisten", "Tiny & Bright", "Bright wet shine"],
-    ["Flit", "Tiny & Bright", "Swift light dart"], ["Mite", "Tiny & Bright", "Microscopic speck"],
-    ["Sprite", "Tiny & Bright", "Quick airy spirit"], ["Whisp", "Tiny & Bright", "Delicate thin curl"],
-    ["Fizz", "Tiny & Bright", "Fine rising bubbles"], ["Dainty", "Tiny & Bright", "Light delicate touch"],
-    ["Humongous", "Huge & Deep", "Massive multi-syllable form"], ["Mammoth", "Huge & Deep", "Heavy prehistoric giant"],
-    ["Colossal", "Huge & Deep", "Towering broad scale"], ["Gargantuan", "Huge & Deep", "Immense sprawling mass"],
-    ["Boom", "Huge & Deep", "Deep resonant blast"], ["Gloom", "Huge & Deep", "Heavy dark shadow"],
-    ["Thunder", "Huge & Deep", "Deep rolling storm"], ["Boulder", "Huge & Deep", "Heavy round rock"],
-    ["Monolith", "Huge & Deep", "Massive single stone"], ["Behemoth", "Huge & Deep", "Giant heavy beast"],
-    ["Avalanche", "Huge & Deep", "Sweeping heavy mass"], ["Whale", "Huge & Deep", "Vast ocean giant"],
-    ["Cavern", "Huge & Deep", "Deep echoing chamber"], ["Tundra", "Huge & Deep", "Wide cold expanse"],
-    ["Wallop", "Huge & Deep", "Heavy blunt blow"], ["Plod", "Huge & Deep", "Slow heavy step"],
-    ["Thud", "Huge & Deep", "Dull heavy landing"], ["Drone", "Huge & Deep", "Continuous low hum"],
-    ["Quagmire", "Huge & Deep", "Heavy sinking bog"], ["Lumber", "Huge & Deep", "Heavy slow movement"],
-    ["Splash", "Motion & Sound", "Wide burst of water"], ["Whoosh", "Motion & Sound", "Fast rush of air"],
-    ["Swoosh", "Motion & Sound", "Curved sweeping rush"], ["Buzz", "Motion & Sound", "Steady vibrating hum"],
-    ["Hiss", "Motion & Sound", "Sharp escaping steam"], ["Clatter", "Motion & Sound", "Rattling hard hits"],
-    ["Drizzle", "Motion & Sound", "Fine falling rain"], ["Swirl", "Motion & Sound", "Spinning fluid motion"],
-    ["Slither", "Motion & Sound", "Smooth winding glide"], ["Wriggle", "Motion & Sound", "Quick twisting squirm"],
-    ["Flutter", "Motion & Sound", "Rapid light wingbeats"], ["Snap", "Motion & Sound", "Clean sudden break"],
-    ["Clang", "Motion & Sound", "Ringing metal strike"], ["Boing", "Motion & Sound", "Springy round bounce"],
-    ["Plop", "Motion & Sound", "Soft drop into water"], ["Creak", "Motion & Sound", "Slow straining wood"],
-    ["Sizzle", "Motion & Sound", "Bright frying hiss"], ["Zoom", "Motion & Sound", "Fast smooth rush"],
-    ["Smack", "Motion & Sound", "Sharp flat slap"], ["Thump", "Motion & Sound", "Dull rhythmic beat"],
-    ["Shiver", "Motion & Sound", "Rapid trembling chill"], ["Clink", "Motion & Sound", "Bright glass tap"],
-    ["TikTok", "Brands & Fiction", "Short crisp double-k"], ["Kodak", "Brands & Fiction", "Classic symmetrical k"],
-    ["Xerox", "Brands & Fiction", "High-contrast x consonants"], ["Skype", "Brands & Fiction", "Sharp sk + p stop"],
-    ["Tesla", "Brands & Fiction", "Crisp dental t + s"], ["Google", "Brands & Fiction", "Playful round velars"],
-    ["Dove", "Brands & Fiction", "Gentle labial glide"], ["Milka", "Brands & Fiction", "Smooth milky sonorants"],
-    ["Nivea", "Brands & Fiction", "Soft nasal + bright vowels"], ["Bambi", "Brands & Fiction", "Gentle rounded hero"],
-    ["Bilbo", "Brands & Fiction", "Warm round hobbit name"], ["Frodo", "Brands & Fiction", "Soft round protagonist"],
-    ["Baloo", "Brands & Fiction", "Deep warm vowel ending"], ["Moana", "Brands & Fiction", "Flowing open ocean vowels"],
-    ["Dumbo", "Brands & Fiction", "Round heavy-cute sound"], ["Nemo", "Brands & Fiction", "Soft small friendly name"],
-    ["Skeletor", "Brands & Fiction", "Sharp sk + t villain"], ["Joker", "Brands & Fiction", "Edgy velar trickster"],
-    ["Scar", "Brands & Fiction", "Hard sharp consonant start"], ["Sauron", "Brands & Fiction", "Deep resonant dark lord"],
-    ["Voldemort", "Brands & Fiction", "Dark heavy multi-syllable"], ["Pikachu", "Brands & Fiction", "Bright k + cute ch"],
-    ["Zelda", "Brands & Fiction", "Crisp z + smooth l"], ["Kratos", "Brands & Fiction", "Hard plosive warrior"]
+    ["Kiki", "Classic", "Sharp iconic test word", "Классическое резкое тестовое слово"],
+    ["Bouba", "Classic", "Soft iconic test word", "Классическое мягкое тестовое слово"],
+    ["Takete", "Classic", "Köhler sharp test word", "Резкое тестовое слово Кёлера"],
+    ["Maluma", "Classic", "Köhler round test word", "Округлое тестовое слово Кёлера"],
+    ["Zitik", "Classic", "Sharp spiky pseudoword", "Резкое колючее псевдослово"],
+    ["Lomba", "Classic", "Heavy round pseudoword", "Тяжёлое округлое псевдослово"],
+    ["Kaliki", "Classic", "Rapid bright staccato", "Быстрое яркое стаккато"],
+    ["Moomoo", "Classic", "Deep smooth resonance", "Глубокий плавный резонанс"],
+    ["Kikiri", "Classic", "Crisp high-frequency peaks", "Чёткие высокочастотные пики"],
+    ["Boubama", "Classic", "Soft open-vowel flow", "Мягкий поток открытых гласных"],
+    ["Mil", "Classic", "Sapir small vowel test word", "Слово Сепира с «малым» гласным"],
+    ["Mal", "Classic", "Sapir large vowel test word", "Слово Сепира с «крупным» гласным"],
+    ["Spike", "Sharp · Kiki", "Pointed metallic edge", "Острый металлический край"],
+    ["Spark", "Sharp · Kiki", "Bright explosive flash", "Яркая взрывная вспышка"],
+    ["Zipper", "Sharp · Kiki", "Fast buzzing friction", "Быстрое жужжащее трение"],
+    ["Crackle", "Sharp · Kiki", "Dry snapping sound", "Сухой отрывистый треск"],
+    ["Ticket", "Sharp · Kiki", "Crisp short plosives", "Чёткие короткие взрывные"],
+    ["Razor", "Sharp · Kiki", "Cutting narrow blade", "Режущее узкое лезвие"],
+    ["Cactus", "Sharp · Kiki", "Prickly desert silhouette", "Колючий пустынный силуэт"],
+    ["Quartz", "Sharp · Kiki", "Crystalline hard edge", "Кристаллический твёрдый край"],
+    ["Staccato", "Sharp · Kiki", "Detached rhythmic beats", "Отрывистые ритмичные удары"],
+    ["Skitter", "Sharp · Kiki", "Quick light footsteps", "Быстрые лёгкие шажки"],
+    ["Pickaxe", "Sharp · Kiki", "Heavy pointed strike", "Тяжёлый точечный удар"],
+    ["Pixel", "Sharp · Kiki", "Tiny sharp grid unit", "Крошечная чёткая ячейка сетки"],
+    ["Tackle", "Sharp · Kiki", "Sudden hard impact", "Резкое жёсткое столкновение"],
+    ["Click", "Sharp · Kiki", "Instant crisp snap", "Мгновенный чёткий щелчок"],
+    ["Snicker", "Sharp · Kiki", "Sharp nasal laugh", "Резкий носовой смешок"],
+    ["Kestrel", "Sharp · Kiki", "Swift agile falcon", "Быстрый юркий сокол"],
+    ["Zest", "Sharp · Kiki", "Bright citrus tang", "Яркая цитрусовая резкость"],
+    ["Shatter", "Sharp · Kiki", "Violent glassy break", "Резкий стеклянный раскол"],
+    ["Squeak", "Sharp · Kiki", "High tight squeal", "Высокий тонкий писк"],
+    ["Thwack", "Sharp · Kiki", "Flat sharp slap", "Плоский резкий шлепок"],
+    ["Kite", "Sharp · Kiki", "Light angled flyer", "Лёгкий угловатый змей"],
+    ["Spikelet", "Sharp · Kiki", "Tiny jagged tip", "Крошечный зазубренный кончик"],
+    ["Chisel", "Sharp · Kiki", "Carving steel tool", "Режущий стальной инструмент"],
+    ["Crunch", "Sharp · Kiki", "Brittle noisy bite", "Хрупкий громкий хруст"],
+    ["Sketch", "Sharp · Kiki", "Quick angular drawing", "Быстрый угловатый набросок"],
+    ["Switch", "Sharp · Kiki", "Crisp snapping toggle", "Чёткий щёлкающий переключатель"],
+    ["Velvet", "Soft · Bouba", "Plush gentle texture", "Мягкая бархатная текстура"],
+    ["Lullaby", "Soft · Bouba", "Soothing warm melody", "Убаюкивающая тёплая мелодия"],
+    ["Mellow", "Soft · Bouba", "Smooth relaxed tone", "Плавный расслабленный тон"],
+    ["Pillow", "Soft · Bouba", "Soft rounded cushion", "Мягкая округлая подушка"],
+    ["Willow", "Soft · Bouba", "Flowing weeping tree", "Плавно ниспадающая ива"],
+    ["Lagoon", "Soft · Bouba", "Calm deep water", "Спокойная глубокая вода"],
+    ["Balloon", "Soft · Bouba", "Round floating sphere", "Круглая парящая сфера"],
+    ["Murmur", "Soft · Bouba", "Low gentle hum", "Низкое мягкое бормотание"],
+    ["Woollen", "Soft · Bouba", "Warm soft fabric", "Тёплая мягкая ткань"],
+    ["Slumber", "Soft · Bouba", "Deep peaceful sleep", "Глубокий спокойный сон"],
+    ["Vanilla", "Soft · Bouba", "Sweet creamy aroma", "Сладкий сливочный аромат"],
+    ["Blossom", "Soft · Bouba", "Soft opening flower", "Мягко раскрывающийся цветок"],
+    ["Meadow", "Soft · Bouba", "Open rolling field", "Широкий холмистый луг"],
+    ["Noodle", "Soft · Bouba", "Curved soft ribbon", "Изогнутая мягкая лента"],
+    ["Bamboo", "Soft · Bouba", "Smooth hollow stem", "Гладкий полый стебель"],
+    ["Bubble", "Soft · Bouba", "Round airy sphere", "Круглый воздушный пузырь"],
+    ["Marble", "Soft · Bouba", "Polished smooth stone", "Отполированный гладкий камень"],
+    ["Rumble", "Soft · Bouba", "Low rolling thunder", "Низкий раскатистый гром"],
+    ["Wobble", "Soft · Bouba", "Unsteady soft sway", "Неустойчивое мягкое покачивание"],
+    ["Mumble", "Soft · Bouba", "Muted soft speech", "Приглушённая мягкая речь"],
+    ["Cuddle", "Soft · Bouba", "Warm gentle embrace", "Тёплое нежное объятие"],
+    ["Plum", "Soft · Bouba", "Round juicy fruit", "Круглый сочный плод"],
+    ["Moonbeam", "Soft · Bouba", "Soft silver light", "Мягкий серебристый свет"],
+    ["Hollow", "Soft · Bouba", "Deep resonant space", "Глубокое гулкое пространство"],
+    ["Mallow", "Soft · Bouba", "Spongy soft sweet", "Воздушная мягкая сладость"],
+    ["Loom", "Soft · Bouba", "Deep steady frame", "Глубокая устойчивая рама"],
+    ["Tiny", "Tiny & Bright", "Small high-front vowel", "Малый высокий передний гласный"],
+    ["Teeny", "Tiny & Bright", "Even smaller bright form", "Ещё меньшая яркая форма"],
+    ["Wee", "Tiny & Bright", "Minimal high-vowel word", "Минимальное слово с высоким гласным"],
+    ["Mini", "Tiny & Bright", "Compact light object", "Компактный лёгкий объект"],
+    ["Pebble", "Tiny & Bright", "Small smooth stone", "Маленький гладкий камешек"],
+    ["Bitty", "Tiny & Bright", "Short crisp miniature", "Короткая чёткая миниатюра"],
+    ["Twinkle", "Tiny & Bright", "Tiny pulsing starlight", "Крошечное мерцание звёзд"],
+    ["Glitter", "Tiny & Bright", "Fine bright sparkles", "Мелкие яркие блёстки"],
+    ["Flicker", "Tiny & Bright", "Quick wavering flame", "Быстрое дрожащее пламя"],
+    ["Chirp", "Tiny & Bright", "High small bird call", "Высокий тонкий щебет птицы"],
+    ["Pipsqueak", "Tiny & Bright", "Tiny high-pitched voice", "Крошечный высокий голосок"],
+    ["Pip", "Tiny & Bright", "Small crisp seed", "Маленькое чёткое семечко"],
+    ["Shimmer", "Tiny & Bright", "Soft dancing light", "Мягкий танцующий свет"],
+    ["Glisten", "Tiny & Bright", "Bright wet shine", "Яркий влажный блеск"],
+    ["Flit", "Tiny & Bright", "Swift light dart", "Быстрый лёгкий рывок"],
+    ["Mite", "Tiny & Bright", "Microscopic speck", "Микроскопическая крупинка"],
+    ["Sprite", "Tiny & Bright", "Quick airy spirit", "Быстрый воздушный дух"],
+    ["Whisp", "Tiny & Bright", "Delicate thin curl", "Тонкий нежный завиток"],
+    ["Fizz", "Tiny & Bright", "Fine rising bubbles", "Мелкие поднимающиеся пузырьки"],
+    ["Dainty", "Tiny & Bright", "Light delicate touch", "Лёгкое изящное касание"],
+    ["Humongous", "Huge & Deep", "Massive multi-syllable form", "Огромная многосложная форма"],
+    ["Mammoth", "Huge & Deep", "Heavy prehistoric giant", "Тяжёлый доисторический гигант"],
+    ["Colossal", "Huge & Deep", "Towering broad scale", "Возвышающийся масштаб"],
+    ["Gargantuan", "Huge & Deep", "Immense sprawling mass", "Колоссальная раскидистая масса"],
+    ["Boom", "Huge & Deep", "Deep resonant blast", "Глубокий гулкий взрыв"],
+    ["Gloom", "Huge & Deep", "Heavy dark shadow", "Тяжёлая тёмная тень"],
+    ["Thunder", "Huge & Deep", "Deep rolling storm", "Глубокая раскатистая гроза"],
+    ["Boulder", "Huge & Deep", "Heavy round rock", "Тяжёлый круглый валун"],
+    ["Monolith", "Huge & Deep", "Massive single stone", "Массивный цельный камень"],
+    ["Behemoth", "Huge & Deep", "Giant heavy beast", "Гигантский тяжёлый зверь"],
+    ["Avalanche", "Huge & Deep", "Sweeping heavy mass", "Сметающая тяжёлая масса"],
+    ["Whale", "Huge & Deep", "Vast ocean giant", "Огромный океанский гигант"],
+    ["Cavern", "Huge & Deep", "Deep echoing chamber", "Глубокая гулкая пещера"],
+    ["Tundra", "Huge & Deep", "Wide cold expanse", "Широкий холодный простор"],
+    ["Wallop", "Huge & Deep", "Heavy blunt blow", "Тяжёлый тупой удар"],
+    ["Plod", "Huge & Deep", "Slow heavy step", "Медленный тяжёлый шаг"],
+    ["Thud", "Huge & Deep", "Dull heavy landing", "Глухое тяжёлое приземление"],
+    ["Drone", "Huge & Deep", "Continuous low hum", "Непрерывный низкий гул"],
+    ["Quagmire", "Huge & Deep", "Heavy sinking bog", "Тяжёлая засасывающая трясина"],
+    ["Lumber", "Huge & Deep", "Heavy slow movement", "Тяжёлое медленное движение"],
+    ["Splash", "Motion & Sound", "Wide burst of water", "Широкий всплеск воды"],
+    ["Whoosh", "Motion & Sound", "Fast rush of air", "Быстрый порыв воздуха"],
+    ["Swoosh", "Motion & Sound", "Curved sweeping rush", "Плавный стремительный взмах"],
+    ["Buzz", "Motion & Sound", "Steady vibrating hum", "Ровный вибрирующий гул"],
+    ["Hiss", "Motion & Sound", "Sharp escaping steam", "Резкое шипение пара"],
+    ["Clatter", "Motion & Sound", "Rattling hard hits", "Дребезжащие жёсткие удары"],
+    ["Drizzle", "Motion & Sound", "Fine falling rain", "Мелкий моросящий дождь"],
+    ["Swirl", "Motion & Sound", "Spinning fluid motion", "Вращающееся плавное движение"],
+    ["Slither", "Motion & Sound", "Smooth winding glide", "Гладкое извилистое скольжение"],
+    ["Wriggle", "Motion & Sound", "Quick twisting squirm", "Быстрое извивающееся движение"],
+    ["Flutter", "Motion & Sound", "Rapid light wingbeats", "Быстрые лёгкие взмахи крыльев"],
+    ["Snap", "Motion & Sound", "Clean sudden break", "Чёткий внезапный щелчок"],
+    ["Clang", "Motion & Sound", "Ringing metal strike", "Звонкий металлический удар"],
+    ["Boing", "Motion & Sound", "Springy round bounce", "Пружинистый округлый отскок"],
+    ["Plop", "Motion & Sound", "Soft drop into water", "Мягкий всплеск капли в воду"],
+    ["Creak", "Motion & Sound", "Slow straining wood", "Медленный скрип дерева"],
+    ["Sizzle", "Motion & Sound", "Bright frying hiss", "Яркое шипение при жарке"],
+    ["Zoom", "Motion & Sound", "Fast smooth rush", "Быстрый плавный рывок"],
+    ["Smack", "Motion & Sound", "Sharp flat slap", "Резкий плоский шлепок"],
+    ["Thump", "Motion & Sound", "Dull rhythmic beat", "Глухой ритмичный стук"],
+    ["Shiver", "Motion & Sound", "Rapid trembling chill", "Быстрая дрожь от холода"],
+    ["Clink", "Motion & Sound", "Bright glass tap", "Звонкий стук стекла"],
+    ["TikTok", "Brands & Fiction", "Short crisp double-k", "Короткое чёткое двойное «к»"],
+    ["Kodak", "Brands & Fiction", "Classic symmetrical k", "Классическое симметричное «к»"],
+    ["Xerox", "Brands & Fiction", "High-contrast x consonants", "Контрастные согласные «x»"],
+    ["Skype", "Brands & Fiction", "Sharp sk + p stop", "Резкое «sk» и взрывное «p»"],
+    ["Tesla", "Brands & Fiction", "Crisp dental t + s", "Чёткие зубные «t» и «s»"],
+    ["Google", "Brands & Fiction", "Playful round velars", "Игривые округлые заднеязычные"],
+    ["Dove", "Brands & Fiction", "Gentle labial glide", "Мягкий губной плавный звук"],
+    ["Milka", "Brands & Fiction", "Smooth milky sonorants", "Плавные «молочные» сонорные"],
+    ["Nivea", "Brands & Fiction", "Soft nasal + bright vowels", "Мягкий носовой + яркие гласные"],
+    ["Bambi", "Brands & Fiction", "Gentle rounded hero", "Нежный округлый герой"],
+    ["Bilbo", "Brands & Fiction", "Warm round hobbit name", "Тёплое округлое имя хоббита"],
+    ["Frodo", "Brands & Fiction", "Soft round protagonist", "Мягкий округлый протагонист"],
+    ["Baloo", "Brands & Fiction", "Deep warm vowel ending", "Глубокое тёплое окончание"],
+    ["Moana", "Brands & Fiction", "Flowing open ocean vowels", "Плавные открытые гласные океана"],
+    ["Dumbo", "Brands & Fiction", "Round heavy-cute sound", "Округлое мило-тяжёлое звучание"],
+    ["Nemo", "Brands & Fiction", "Soft small friendly name", "Мягкое небольшое доброе имя"],
+    ["Skeletor", "Brands & Fiction", "Sharp sk + t villain", "Резкий злодей на «sk» и «t»"],
+    ["Joker", "Brands & Fiction", "Edgy velar trickster", "Острый трикстер с заднеязычным"],
+    ["Scar", "Brands & Fiction", "Hard sharp consonant start", "Жёсткое резкое начало слова"],
+    ["Sauron", "Brands & Fiction", "Deep resonant dark lord", "Глубокий гулкий тёмный властелин"],
+    ["Voldemort", "Brands & Fiction", "Dark heavy multi-syllable", "Тёмное тяжёлое многосложное имя"],
+    ["Pikachu", "Brands & Fiction", "Bright k + cute ch", "Яркое «k» и милое «ch»"],
+    ["Zelda", "Brands & Fiction", "Crisp z + smooth l", "Чёткое «z» и плавное «l»"],
+    ["Kratos", "Brands & Fiction", "Hard plosive warrior", "Воин на жёстких взрывных"]
   ];
 
   /* ================= TAB 1: STUDIO ================= */
@@ -3000,7 +3089,7 @@ var QRCode = (function () {
 
     var tx = 595, fg = dark ? "#e0e0e0" : "#000000", mut = dark ? "rgba(255,255,255,0.58)" : "rgba(0,0,0,0.62)";
     c.fillStyle = mut; c.font = "500 20px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
-    c.fillText("PHONOLAB 2.0 · SOUND PASSPORT", tx, 102);
+    c.fillText(lang === "ru" ? "PHONOLAB 2.0 · ЗВУКОВОЙ ПАСПОРТ" : "PHONOLAB 2.0 · SOUND PASSPORT", tx, 102);
     c.fillStyle = fg; c.font = "500 64px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
     var title = cap($("wordIn").value.trim()) || "—";
     c.fillText(title.length > 14 ? title.slice(0, 14) + "…" : title, tx, 174);
@@ -3016,9 +3105,9 @@ var QRCode = (function () {
       c.fillStyle = cols[i]; roundRect(c, tx, y + 14, Math.max(10, 540 * r[m.key] / 100), 10, 5); c.fill();
     });
     c.fillStyle = fg; c.font = "italic 20px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
-    wrapText(c, r.verdict, tx, 550, 545, 28);
+    wrapText(c, localVerdict(r), tx, 550, 545, 28);
     c.fillStyle = mut; c.font = "17px 'Google Sans Flex', 'Onest', Segoe UI, Arial, sans-serif";
-    c.fillText("Kirill Filonov · Ukhta Technical Lyceum · 2026", tx, 618);
+    c.fillText(lang === "ru" ? "Кирилл Филонов · Ухтинский технический лицей · 2026" : "Kirill Filonov · Ukhta Technical Lyceum · 2026", tx, 618);
 
     var name = "PhonoLab_" + (r.word || "word") + ".png";
     var go = function (url, isBlob) {
@@ -3146,7 +3235,7 @@ var QRCode = (function () {
 
   var DICT_CATS = ["All", "Classic", "Sharp · Kiki", "Soft · Bouba", "Tiny & Bright", "Huge & Deep", "Motion & Sound", "Brands & Fiction"];
   var activeDictCat = "All";
-  var analyzedDict = WORD_DICTIONARY.map(function (entry) { return { word: entry[0], cat: entry[1], note: entry[2], r: A(entry[0]) }; });
+  var analyzedDict = WORD_DICTIONARY.map(function (entry) { return { word: entry[0], cat: entry[1], note: entry[2], noteRu: entry[3] || entry[2], r: A(entry[0]) }; });
 
   function renderDictCats() {
     $("dictCats").innerHTML = DICT_CATS.map(function (c) {
@@ -3160,7 +3249,8 @@ var QRCode = (function () {
     var q = ($("dictSearch").value || "").trim().toLowerCase();
     var items = analyzedDict.filter(function (x) {
       var catOk = activeDictCat === "All" || x.cat === activeDictCat;
-      var qOk = !q || x.word.toLowerCase().indexOf(q) >= 0 || x.note.toLowerCase().indexOf(q) >= 0 || x.cat.toLowerCase().indexOf(q) >= 0;
+      var catRu = (DICT_CAT_RU[x.cat] || x.cat).toLowerCase();
+      var qOk = !q || x.word.toLowerCase().indexOf(q) >= 0 || x.note.toLowerCase().indexOf(q) >= 0 || x.noteRu.toLowerCase().indexOf(q) >= 0 || x.cat.toLowerCase().indexOf(q) >= 0 || catRu.indexOf(q) >= 0;
       return catOk && qOk;
     });
     $("dictLead").textContent = lang === "ru"
@@ -3170,7 +3260,7 @@ var QRCode = (function () {
       var catLabel = lang === "ru" ? (DICT_CAT_RU[x.cat] || x.cat) : x.cat;
       return '<button type="button" class="dict-card" data-w="' + esc(x.word) + '">' +
         '<div class="dict-card-top"><span class="dict-word">' + esc(x.word) + '</span><span class="dict-metrics">S ' + x.r.sharpness + '</span></div>' +
-        '<span class="dict-cat">' + esc(x.note) + '</span>' +
+        '<span class="dict-cat">' + esc(lang === "ru" ? x.noteRu : x.note) + '</span>' +
         '<span class="dict-metrics">Z ' + x.r.size + ' · E ' + x.r.energy + ' · ' + esc(catLabel) + '</span>' +
         '</button>';
     }).join("") : '<p class="lumi-body-m lab-subtitle">' + (lang === "ru" ? "Слова по запросу не найдены." : "No dictionary words match your search.") + '</p>';
@@ -3197,6 +3287,28 @@ var QRCode = (function () {
     ["Tesla", "Brand (cars)", "B"], ["Skype", "Brand (app)", "B"], ["Zara", "Brand (fashion)", "B"], ["Scar", "The Lion King villain", "B"],
     ["Joker", "Batman villain", "B"], ["Skeletor", "He-Man villain", "B"], ["Sauron", "The Lord of the Rings villain", "B"], ["Voldemort", "Harry Potter villain", "B"]
   ];
+  var CORPUS_KIND_RU = {
+    "Brand (soap)": "Бренд (мыло)",
+    "Brand (chocolate)": "Бренд (шоколад)",
+    "Brand (skin care)": "Бренд (уход за кожей)",
+    "Disney character": "Персонаж Disney",
+    "The Jungle Book": "Книга джунглей",
+    "The Lord of the Rings": "Властелин колец",
+    "The Hobbit": "Хоббит",
+    "Winnie-the-Pooh": "Винни-Пух",
+    "Pixar character": "Персонаж Pixar",
+    "Brand (app)": "Бренд (приложение)",
+    "Brand (cameras)": "Бренд (камеры)",
+    "Brand (copiers)": "Бренд (копиры)",
+    "Brand (chips)": "Бренд (чипы)",
+    "Brand (cars)": "Бренд (авто)",
+    "Brand (fashion)": "Бренд (мода)",
+    "The Lion King villain": "Злодей «Короля Льва»",
+    "Batman villain": "Злодей «Бэтмена»",
+    "He-Man villain": "Злодей «Хи-Мена»",
+    "The Lord of the Rings villain": "Злодей «Властелина колец»",
+    "Harry Potter villain": "Злодей «Гарри Поттера»"
+  };
   function corpusData() {
     return CORPUS.map(function (c) { var r = A(c[0]); return { name: c[0], kind: c[1], group: c[2], r: r, match: c[2] === "A" ? r.sharpness < 50 : r.sharpness >= 50 }; });
   }
@@ -3219,8 +3331,9 @@ var QRCode = (function () {
     $("corpusTable").innerHTML = head +
       d.map(function (x, i) {
         var grp = lang === "ru" ? (x.group === "A" ? "A: мягкое / доброе" : "B: резкое / тех / злодей") : (x.group === "A" ? "A: soft / kind" : "B: sharp / tech / villain");
+        var kindTxt = lang === "ru" ? (CORPUS_KIND_RU[x.kind] || x.kind) : x.kind;
         var okTxt = lang === "ru" ? "Да" : "Yes", noTxt = lang === "ru" ? "Нет" : "No";
-        return '<tr><td class="num">' + (i + 1) + '</td><td><button type="button" class="lumi-chip" data-w="' + x.name + '" style="min-height:28px;padding:0 10px;font-size:12.5px;">' + x.name + '</button></td><td>' + esc(x.kind) + '</td><td>' + grp + '</td><td class="num">' + x.r.sharpness + '</td><td class="num">' + x.r.softness + '</td><td class="num">' + x.r.size + '</td><td class="num">' + x.r.energy + '</td><td><span class="' + (x.match ? "badge-ok" : "badge-no") + '">' + (x.match ? SVG.check + " " + okTxt : SVG.cross + " " + noTxt) + '</span></td></tr>';
+        return '<tr><td class="num">' + (i + 1) + '</td><td><button type="button" class="lumi-chip" data-w="' + x.name + '" style="min-height:28px;padding:0 10px;font-size:12.5px;">' + x.name + '</button></td><td>' + esc(kindTxt) + '</td><td>' + grp + '</td><td class="num">' + x.r.sharpness + '</td><td class="num">' + x.r.softness + '</td><td class="num">' + x.r.size + '</td><td class="num">' + x.r.energy + '</td><td><span class="' + (x.match ? "badge-ok" : "badge-no") + '">' + (x.match ? SVG.check + " " + okTxt : SVG.cross + " " + noTxt) + '</span></td></tr>';
       }).join("");
   }
   $("corpusTable").addEventListener("click", function (e) { var b = e.target.closest("[data-w]"); if (b) openInStudio(b.getAttribute("data-w")); });
@@ -3512,8 +3625,14 @@ var QRCode = (function () {
   function doneKey() { return "phonolab_done_" + activeRoom; }
   function isRoomCompleted() { return !adminPin && store.get(doneKey()) === "1"; }
   var ADMIN_PIN_KEY = "phonolab_admin_pin";
+  var BOOKLET_ROOM = "booklet-2026";
+  var BOOKLET_PIN = "7391";
   var adminPin = "";
-  try { adminPin = sessionStorage.getItem(ADMIN_PIN_KEY) || ""; } catch (e) {}
+  var isBookletAdmin = false;
+  try {
+    adminPin = sessionStorage.getItem(ADMIN_PIN_KEY) || "";
+    isBookletAdmin = (adminPin === BOOKLET_PIN);
+  } catch (e) {}
 
   var SVG_LOCK = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
   var SVG_UNLOCK = '<svg class="ico ico-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
@@ -3574,6 +3693,18 @@ var QRCode = (function () {
   function syncAdminUI() {
     var unlocked = !!adminPin;
     $("liveProjectorPanel").hidden = !unlocked;
+    if (isBookletAdmin) {
+      activeRoom = BOOKLET_ROOM;
+      if ($("sessionInput")) { $("sessionInput").value = BOOKLET_ROOM; $("sessionInput").disabled = true; }
+      if ($("applySessionBtn")) $("applySessionBtn").hidden = true;
+      if ($("newRoomBtn")) $("newRoomBtn").hidden = true;
+      if ($("bookletRoomLockBadge")) $("bookletRoomLockBadge").hidden = false;
+    } else {
+      if ($("sessionInput")) $("sessionInput").disabled = false;
+      if ($("applySessionBtn")) $("applySessionBtn").hidden = false;
+      if ($("newRoomBtn")) $("newRoomBtn").hidden = false;
+      if ($("bookletRoomLockBadge")) $("bookletRoomLockBadge").hidden = true;
+    }
     if (!unlocked) setProjectorMode(false);
     if (unlocked) renderQR();
   }
@@ -3591,8 +3722,10 @@ var QRCode = (function () {
   }
   $("lockAdminBtn").addEventListener("click", function () {
     adminPin = "";
+    isBookletAdmin = false;
     try { sessionStorage.removeItem(ADMIN_PIN_KEY); } catch (e) {}
     syncAdminUI();
+    if (hasRemote()) syncActiveRoomSetting().then(function () { fetchRemoteResults(true); });
   });
   $("adminCloseBtn").addEventListener("click", function () { $("adminModal").hidden = true; });
   $("adminModal").addEventListener("click", function (e) { if (e.target === $("adminModal")) $("adminModal").hidden = true; });
@@ -3618,6 +3751,17 @@ var QRCode = (function () {
   function verifyAdminPin() {
     var pin = $("adminPinInput").value.trim();
     if (!pin) return;
+    if (pin === BOOKLET_PIN) {
+      adminPin = pin;
+      isBookletAdmin = true;
+      activeRoom = BOOKLET_ROOM;
+      lastRemoteSig = "";
+      try { sessionStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
+      $("adminModal").hidden = true;
+      syncAdminUI();
+      if (hasRemote()) fetchRemoteResults(true);
+      return;
+    }
     $("adminSubmitBtn").disabled = true;
     $("adminPinError").hidden = true;
     callRpc("admin_verify", { pin_input: pin })
@@ -3625,6 +3769,7 @@ var QRCode = (function () {
         $("adminSubmitBtn").disabled = false;
         if (ok === true) {
           adminPin = pin;
+          isBookletAdmin = false;
           try { sessionStorage.setItem(ADMIN_PIN_KEY, pin); } catch (e) {}
           $("adminModal").hidden = true;
           syncAdminUI();
@@ -3643,8 +3788,8 @@ var QRCode = (function () {
   $("adminPinInput").addEventListener("keydown", function (e) { if (e.key === "Enter") verifyAdminPin(); });
 
   function publishRoom(roomName) {
+    if (!adminPin || isBookletAdmin) return;
     var clean = (roomName || "defense-2026").replace(/[^a-zA-Z0-9_-]/g, "").slice(0, 32) || "defense-2026";
-    if (!adminPin) return;
     $("applySessionBtn").disabled = true;
     callRpc("admin_set_room", { pin_input: adminPin, new_room: clean })
       .then(function (savedRoom) {
@@ -3657,11 +3802,12 @@ var QRCode = (function () {
       })
       .catch(function () {
         $("applySessionBtn").disabled = false;
-        alert("Could not publish room. Check connection or Admin PIN.");
+        alert(t("pubRoomErr"));
       });
   }
   $("applySessionBtn").addEventListener("click", function () { publishRoom($("sessionInput").value); });
   $("newRoomBtn").addEventListener("click", function () {
+    if (isBookletAdmin) return;
     var d = new Date(), p = function (n) { return String(n).padStart(2, "0"); };
     var nextName = "room-" + p(d.getHours()) + p(d.getMinutes()) + "-" + p(d.getSeconds());
     $("sessionInput").value = nextName;
@@ -3669,21 +3815,26 @@ var QRCode = (function () {
   });
   $("resetServerBtn").addEventListener("click", function () {
     if (!adminPin) return;
-    if (!confirm('Delete ALL live server results in room "' + activeRoom + '" for everyone? This cannot be undone.')) return;
+    if (!confirm(t("resetConfirm1") + activeRoom + t("resetConfirm2"))) return;
     $("resetServerBtn").disabled = true;
     callRpc("admin_reset_session", { pin_input: adminPin, target_session: activeRoom })
-      .then(function () {
+      .then(function (ok) {
         $("resetServerBtn").disabled = false;
+        if (ok === false) {
+          alert(isBookletAdmin ? t("bookletResetHint") : t("resetErr"));
+          return;
+        }
         remoteData = [];
         lastRemoteSig = "reset-" + Date.now();
         store.del(KEY);
+        store.del(doneKey());
         memoryOnly = [];
         drawExpStats();
         if (!session) expIntro();
       })
       .catch(function () {
         $("resetServerBtn").disabled = false;
-        alert("Reset failed. Check connection or Admin PIN.");
+        alert(isBookletAdmin ? t("bookletResetHint") : t("resetErr"));
       });
   });
 
@@ -3714,7 +3865,7 @@ var QRCode = (function () {
     return h;
   }
   function syncActiveRoomSetting() {
-    if (!hasRemote() || explicitRoom) return Promise.resolve();
+    if (!hasRemote() || explicitRoom || isBookletAdmin) return Promise.resolve();
     var endpoint = LIVE_CONFIG.supabaseUrl.replace(/\/$/, "") + "/rest/v1/phonolab_settings?id=eq.1&select=active_room";
     return fetch(endpoint, { headers: sbHeaders() })
       .then(function (r) { return r.ok ? r.json() : []; })
